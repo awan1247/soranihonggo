@@ -1,0 +1,887 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  CheckCheck,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardCheck,
+  Eye,
+  EyeOff,
+  RotateCw,
+  Square,
+  Volume2,
+} from 'lucide-react';
+import { MINNA_CHAPTER_LIST, MINNA_CHAPTERS } from '../data/minna';
+import type { KotobaItem, ModuleQuizQuestion } from '../types';
+import { ModuleQuizPanel } from './ModuleQuizPanel';
+import { MultiChapterPicker } from './MultiChapterPicker';
+import { RubyText } from './RubyText';
+
+interface KotobaViewProps {
+  selectedChapter: number;
+  onSelectChapter: (chapter: number) => void;
+  selectedChapters?: number[];
+  onToggleMultiChapter?: (chapter: number) => void;
+  onSelectAllChapters?: () => void;
+  onResetChapters?: () => void;
+  shuffleEnabled?: boolean;
+  shuffleSeed?: number;
+  onToggleShuffle?: () => void;
+  onReshuffle?: () => void;
+  initialQuizMode?: boolean;
+  onConsumeInitialQuizMode?: () => void;
+  showFurigana: boolean;
+  onToggleFurigana: () => void;
+  activeAudioId: string | null;
+  onSpeak: (text: string, id: string, rate?: number) => void;
+  onStopAudio: () => void;
+  masteredIds: string[];
+  onToggleMastered: (id: string) => void;
+}
+
+interface TaggedKotoba extends KotobaItem {
+  chapter: number;
+}
+
+function seededShuffle<T>(arr: T[], seed: number): T[] {
+  const copy = [...arr];
+  let s = seed + 1;
+  const nextRand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildKotobaQuiz(
+  items: TaggedKotoba[],
+  count: number | 'all',
+  shuffleEnabled: boolean,
+  seed: number
+): ModuleQuizQuestion[] {
+  const ordered = shuffleEnabled ? seededShuffle(items, seed) : items;
+  const targetCount =
+    count === 'all' ? ordered.length : Math.min(count, ordered.length);
+  const picked = ordered.slice(0, targetCount);
+
+  return picked.map((target, idx) => {
+    const askReading = idx % 2 === 1 && Boolean(target.kanji);
+    const others = seededShuffle(
+      items.filter((i) => i.id !== target.id),
+      seed + idx * 17 + 3
+    );
+
+    if (askReading && target.kanji) {
+      const seen = new Set<string>([`${target.kana} (${target.romaji})`]);
+      const distractors: TaggedKotoba[] = [];
+      for (const candidate of others) {
+        const label = `${candidate.kana} (${candidate.romaji})`;
+        if (!seen.has(label)) {
+          seen.add(label);
+          distractors.push(candidate);
+        }
+        if (distractors.length >= 3) break;
+      }
+      const optionsRaw = seededShuffle(
+        [target, ...distractors],
+        seed + idx * 31 + 7
+      );
+      return {
+        id: `kq-${target.id}-${seed}-${idx}`,
+        prompt: 'Bagaimana cara baca yang benar untuk kosakata berikut?',
+        japaneseText: target.kanji,
+        audioText: target.kana,
+        chapterLabel: `Bab ${target.chapter}`,
+        options: optionsRaw.map((o) => `${o.kana} (${o.romaji})`),
+        correctIndex: optionsRaw.findIndex((o) => o.id === target.id),
+        explanation: `${target.kanji} dibaca ${target.kana} (${target.romaji}), artinya "${target.meaning}".`,
+      };
+    }
+
+    const seen = new Set<string>([target.meaning]);
+    const distractors: TaggedKotoba[] = [];
+    for (const candidate of others) {
+      if (!seen.has(candidate.meaning)) {
+        seen.add(candidate.meaning);
+        distractors.push(candidate);
+      }
+      if (distractors.length >= 3) break;
+    }
+    const optionsRaw = seededShuffle(
+      [target, ...distractors],
+      seed + idx * 37 + 11
+    );
+    return {
+      id: `kq-${target.id}-${seed}-${idx}`,
+      prompt: 'Apa arti bahasa Indonesia dari kosakata berikut?',
+      japaneseText: target.kanji ?? target.kana,
+      japaneseSegments: target.kanji
+        ? [{ text: target.kanji, reading: target.kana }]
+        : [{ text: target.kana }],
+      audioText: target.kana,
+      chapterLabel: `Bab ${target.chapter}`,
+      options: optionsRaw.map((o) => o.meaning),
+      correctIndex: optionsRaw.findIndex((o) => o.id === target.id),
+      explanation: `${target.kanji ?? target.kana} (${target.kana}) artinya "${target.meaning}".`,
+    };
+  });
+}
+
+const QUIZ_LENGTH_OPTIONS: { value: number | 'all'; label: string }[] = [
+  { value: 5, label: '5 Soal' },
+  { value: 10, label: '10 Soal' },
+  { value: 15, label: '15 Soal' },
+  { value: 'all', label: 'Semua' },
+];
+
+export function KotobaView({
+  selectedChapter,
+  onSelectChapter,
+  selectedChapters: selectedChaptersProp,
+  onToggleMultiChapter,
+  onSelectAllChapters,
+  onResetChapters,
+  shuffleEnabled: shuffleEnabledProp,
+  shuffleSeed: shuffleSeedProp,
+  onToggleShuffle: onToggleShuffleProp,
+  onReshuffle: onReshuffleProp,
+  initialQuizMode = false,
+  onConsumeInitialQuizMode,
+  showFurigana,
+  onToggleFurigana,
+  activeAudioId,
+  onSpeak,
+  onStopAudio,
+  masteredIds,
+  onToggleMastered,
+}: KotobaViewProps) {
+  const initialChapter = MINNA_CHAPTERS[selectedChapter] ? selectedChapter : 1;
+  const [internalSelectedChapters, setInternalSelectedChapters] = useState<number[]>([
+    initialChapter,
+  ]);
+  const [internalShuffleEnabled, setInternalShuffleEnabled] = useState(false);
+  const [internalShuffleSeed, setInternalShuffleSeed] = useState(1);
+  const [wordTypeFilter, setWordTypeFilter] = useState<string>('Semua');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [quizMode, setQuizMode] = useState(initialQuizMode);
+  const [quizLength, setQuizLength] = useState<number | 'all'>(10);
+  const [quizSeed, setQuizSeed] = useState(1);
+
+  useEffect(() => {
+    if (initialQuizMode && onConsumeInitialQuizMode) {
+      onConsumeInitialQuizMode();
+    }
+  }, [initialQuizMode, onConsumeInitialQuizMode]);
+
+  const selectedChapters = selectedChaptersProp ?? internalSelectedChapters;
+  const shuffleEnabled = shuffleEnabledProp ?? internalShuffleEnabled;
+  const shuffleSeed = shuffleSeedProp ?? internalShuffleSeed;
+
+  const chapterOptions = useMemo(
+    () =>
+      MINNA_CHAPTER_LIST.map((ch) => ({
+        chapter: ch.chapter,
+        title: ch.title,
+        available: ch.available,
+        itemCount: MINNA_CHAPTERS[ch.chapter]?.kotoba.length,
+      })),
+    []
+  );
+
+  const availableChapterNums = useMemo(
+    () => chapterOptions.filter((c) => c.available).map((c) => c.chapter),
+    [chapterOptions]
+  );
+
+  const combinedItems = useMemo<TaggedKotoba[]>(() => {
+    const sorted = [...selectedChapters].sort((a, b) => a - b);
+    const list: TaggedKotoba[] = [];
+    for (const chNum of sorted) {
+      const ch = MINNA_CHAPTERS[chNum];
+      if (!ch) continue;
+      for (const item of ch.kotoba) {
+        list.push({ ...item, chapter: chNum });
+      }
+    }
+    return list;
+  }, [selectedChapters]);
+
+  const wordTypes = useMemo(() => {
+    const unique = Array.from(new Set(combinedItems.map((i) => i.wordType)));
+    return ['Semua', ...unique];
+  }, [combinedItems]);
+
+  const effectiveWordType = wordTypes.includes(wordTypeFilter)
+    ? wordTypeFilter
+    : 'Semua';
+
+  const deck = useMemo(() => {
+    const filtered =
+      effectiveWordType === 'Semua'
+        ? combinedItems
+        : combinedItems.filter((item) => item.wordType === effectiveWordType);
+    return shuffleEnabled ? seededShuffle(filtered, shuffleSeed) : filtered;
+  }, [combinedItems, effectiveWordType, shuffleEnabled, shuffleSeed]);
+
+  const quizQuestions = useMemo(() => {
+    if (!quizMode || combinedItems.length === 0) return [];
+    const pool =
+      effectiveWordType === 'Semua' ? combinedItems : deck;
+    return buildKotobaQuiz(pool, quizLength, shuffleEnabled, quizSeed);
+  }, [
+    quizMode,
+    combinedItems,
+    effectiveWordType,
+    deck,
+    quizLength,
+    shuffleEnabled,
+    quizSeed,
+  ]);
+
+  const safeIndex = deck.length > 0 ? Math.min(currentIndex, deck.length - 1) : 0;
+  const currentCard = deck[safeIndex];
+  const isMastered = currentCard ? masteredIds.includes(currentCard.id) : false;
+
+  const totalSelectedItems = combinedItems.length;
+  const masteredInSelection = useMemo(
+    () => combinedItems.filter((item) => masteredIds.includes(item.id)).length,
+    [combinedItems, masteredIds]
+  );
+
+  const progressPct =
+    totalSelectedItems > 0
+      ? Math.round((masteredInSelection / totalSelectedItems) * 100)
+      : 0;
+
+  const handleToggleChapter = (ch: number) => {
+    onStopAudio();
+    if (onToggleMultiChapter) {
+      onToggleMultiChapter(ch);
+    } else {
+      setInternalSelectedChapters((prev) => {
+        const next = prev.includes(ch)
+          ? prev.filter((item) => item !== ch)
+          : [...prev, ch].sort((a, b) => a - b);
+        if (next.length > 0) {
+          onSelectChapter(next[0]);
+        }
+        return next;
+      });
+    }
+    setCurrentIndex(0);
+    setIsFlipped(false);
+    setQuizSeed((s) => s + 1);
+  };
+
+  const handleSelectAll = () => {
+    onStopAudio();
+    if (onSelectAllChapters) {
+      onSelectAllChapters();
+    } else {
+      setInternalSelectedChapters(availableChapterNums);
+      if (availableChapterNums.length > 0) {
+        onSelectChapter(availableChapterNums[0]);
+      }
+    }
+    setCurrentIndex(0);
+    setIsFlipped(false);
+    setQuizSeed((s) => s + 1);
+  };
+
+  const handleReset = () => {
+    onStopAudio();
+    if (onResetChapters) {
+      onResetChapters();
+    } else {
+      setInternalSelectedChapters([]);
+    }
+    setCurrentIndex(0);
+    setIsFlipped(false);
+    setQuizMode(false);
+  };
+
+  const handleToggleShuffle = () => {
+    onStopAudio();
+    if (onToggleShuffleProp) {
+      onToggleShuffleProp();
+    } else {
+      setInternalShuffleEnabled((prev) => {
+        const next = !prev;
+        if (next) {
+          setInternalShuffleSeed((s) => s + 1);
+        }
+        return next;
+      });
+    }
+    setQuizSeed((s) => s + 1);
+    setCurrentIndex(0);
+    setIsFlipped(false);
+  };
+
+  const handleReshuffle = () => {
+    onStopAudio();
+    if (onReshuffleProp) {
+      onReshuffleProp();
+    } else {
+      setInternalShuffleSeed((s) => s + 1);
+    }
+    setQuizSeed((s) => s + 1);
+    setCurrentIndex(0);
+    setIsFlipped(false);
+  };
+
+  const handleStartQuiz = () => {
+    if (combinedItems.length === 0) return;
+    onStopAudio();
+    setQuizSeed((s) => s + 1);
+    setQuizMode(true);
+  };
+
+  const selectedLabel = useMemo(() => {
+    const sorted = [...selectedChapters].sort((a, b) => a - b);
+    if (sorted.length === 0) return 'Belum ada bab';
+    if (
+      sorted.length === availableChapterNums.length &&
+      availableChapterNums.length > 1
+    ) {
+      return `Semua Bab (${sorted.length} bab)`;
+    }
+    return sorted.map((n) => `Bab ${n}`).join(', ');
+  }, [selectedChapters, availableChapterNums.length]);
+
+  const wordAudioId = currentCard ? `kotoba-word-${currentCard.id}` : '';
+  const exampleAudioId = currentCard ? `kotoba-ex-${currentCard.id}` : '';
+  const isWordPlaying = activeAudioId === wordAudioId;
+  const isExamplePlaying = activeAudioId === exampleAudioId;
+
+  return (
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-medium text-[#0284C7]">
+            Minna no Nihongo · Bab 1–50
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
+            Kotoba
+          </h1>
+          <p className="mt-1 text-sm text-[#4F6E8C]">
+            Pilih 1 bab, gabungkan beberapa bab sekaligus, atau acak seluruh kosakata untuk flashcard & kuis.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleFurigana}
+            className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors ${
+              showFurigana
+                ? 'border border-[#CFE5F7] bg-[#E5F1FA] text-[#0369A1]'
+                : 'border border-[#CFE5F7] bg-white text-[#4F6E8C]'
+            }`}
+          >
+            {showFurigana ? (
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            )}
+            Hiragana
+          </button>
+
+          {combinedItems.length > 0 && (
+            <button
+              type="button"
+              onClick={() => (quizMode ? setQuizMode(false) : handleStartQuiz())}
+              className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1]"
+            >
+              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              {quizMode ? 'Kembali ke Flashcard' : 'Kuis Kotoba'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Multi-Select Chapter Picker */}
+      <MultiChapterPicker
+        label="kotoba"
+        chapters={chapterOptions}
+        selectedChapters={selectedChapters}
+        onToggleChapter={handleToggleChapter}
+        onSelectAll={handleSelectAll}
+        onReset={handleReset}
+        shuffleEnabled={shuffleEnabled}
+        onToggleShuffle={handleToggleShuffle}
+        onReshuffle={handleReshuffle}
+        totalSelectedItems={totalSelectedItems}
+        itemUnitLabel="kosakata"
+      />
+
+      {combinedItems.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-[#9ACCF0] bg-white p-8 text-center">
+          <p className="text-base font-bold text-[#0F2942]">
+            Belum ada bab yang dipilih
+          </p>
+          <p className="mt-1.5 text-sm text-[#4F6E8C]">
+            Centang minimal satu bab di atas untuk mulai membuka flashcard atau kuis kosakata.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleSelectAll}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white hover:bg-[#0369A1]"
+            >
+              <CheckCheck className="h-4 w-4" aria-hidden="true" />
+              Pilih Semua Bab
+            </button>
+            <button
+              type="button"
+              onClick={() => handleToggleChapter(1)}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#CFE5F7] bg-white px-4 text-xs font-semibold text-[#0369A1] hover:bg-[#EAF4FC]"
+            >
+              Buka Bab 1
+            </button>
+          </div>
+        </div>
+      ) : quizMode ? (
+        <div className="space-y-4">
+          {/* Quiz Length Control */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CFE5F7] bg-white px-4 py-3">
+            <p className="text-xs font-medium text-[#4F6E8C]">
+              Cakupan: <strong className="text-[#0F2942]">{selectedLabel}</strong>
+              {effectiveWordType !== 'Semua' ? ` · ${effectiveWordType}` : ''}
+              {shuffleEnabled ? ' · Urutan diacak' : ' · Urutan bab'}
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {QUIZ_LENGTH_OPTIONS.map((opt) => {
+                const active = quizLength === opt.value;
+                return (
+                  <button
+                    key={String(opt.value)}
+                    type="button"
+                    onClick={() => {
+                      onStopAudio();
+                      setQuizLength(opt.value);
+                      setQuizSeed((s) => s + 1);
+                    }}
+                    className={`min-h-[34px] rounded-lg px-3 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#0284C7] text-white'
+                        : 'border border-[#CFE5F7] bg-[#F8FBFE] text-[#294B6A] hover:bg-[#EAF4FC]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <ModuleQuizPanel
+            title={`Kuis Kotoba · ${selectedLabel}`}
+            subtitle="Tebak arti dan cara baca dari gabungan kosakata bab yang dipilih."
+            questions={quizQuestions}
+            showFurigana={showFurigana}
+            activeAudioId={activeAudioId}
+            onSpeak={onSpeak}
+            onStopAudio={onStopAudio}
+            onBack={() => setQuizMode(false)}
+            onRestart={() => setQuizSeed((s) => s + 1)}
+            backLabel="Kembali ke Flashcard"
+          />
+        </div>
+      ) : (
+        <>
+          {/* Filter by word type + mastery summary */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+              role="tablist"
+              aria-label="Filter jenis kata"
+            >
+              {wordTypes.map((type) => {
+                const active = effectiveWordType === type;
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setWordTypeFilter(type);
+                      setCurrentIndex(0);
+                      setIsFlipped(false);
+                    }}
+                    className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                      active
+                        ? 'bg-[#0284C7] text-white'
+                        : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC]'
+                    }`}
+                  >
+                    {type}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3 text-xs text-[#4F6E8C] tabular-nums">
+              <span>
+                Hafal:{' '}
+                <strong className="font-semibold text-[#0F2942]">
+                  {masteredInSelection}/{totalSelectedItems}
+                </strong>
+              </span>
+              <div
+                className="h-2 w-24 overflow-hidden rounded-full bg-[#DCECF8]"
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full bg-[#0284C7] transition-all duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            {/* Flashcard */}
+            <div className="space-y-4 lg:col-span-7">
+              {currentCard && (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4F6E8C] tabular-nums">
+                    <span>
+                      Bab {currentCard.chapter} · Kartu {safeIndex + 1} dari{' '}
+                      {deck.length} · {currentCard.wordType}
+                    </span>
+                    <span className="text-[11px] font-medium text-[#0284C7]">
+                      {shuffleEnabled ? 'Urutan acak aktif' : 'Urutan bab'}
+                    </span>
+                  </div>
+
+                  <div className="perspective-1200">
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setIsFlipped((prev) => !prev)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setIsFlipped((prev) => !prev);
+                        }
+                      }}
+                      className={`card-flip-inner relative min-h-[330px] w-full cursor-pointer rounded-3xl transition-transform duration-500 transform-style-preserve-3d focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0284C7] sm:min-h-[360px] ${
+                        isFlipped ? 'rotate-y-180' : ''
+                      }`}
+                    >
+                      {/* FRONT */}
+                      <div className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#CFE5F7] bg-white p-6 shadow-sm shadow-[#0284C7]/5 sm:p-8">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-[#4F6E8C]">
+                            Bab {currentCard.chapter} ·{' '}
+                            {currentCard.kanji ? 'Kanji & Kana' : 'Kana'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              isWordPlaying
+                                ? onStopAudio()
+                                : onSpeak(currentCard.kana, wordAudioId);
+                            }}
+                            aria-label={`Putar audio ${currentCard.kana}`}
+                            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors ${
+                              isWordPlaying
+                                ? 'bg-[#0284C7] text-white'
+                                : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8]'
+                            }`}
+                          >
+                            {isWordPlaying ? (
+                              <Square
+                                className="h-3.5 w-3.5 fill-current"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Volume2 className="h-4 w-4" aria-hidden="true" />
+                            )}
+                            {isWordPlaying ? 'Hentikan' : 'Dengar'}
+                          </button>
+                        </div>
+
+                        <div className="my-auto py-6 text-center">
+                          {currentCard.kanji ? (
+                            <>
+                              {showFurigana && (
+                                <p className="font-jp mb-1 text-lg font-medium text-[#0284C7]">
+                                  {currentCard.kana}
+                                </p>
+                              )}
+                              <p className="font-jp text-4xl font-bold tracking-wide text-[#0F2942] sm:text-5xl">
+                                {currentCard.kanji}
+                              </p>
+                            </>
+                          ) : (
+                            <p className="font-jp text-3xl font-bold tracking-wide text-[#0F2942] sm:text-5xl">
+                              {currentCard.kana}
+                            </p>
+                          )}
+                          {isMastered && (
+                            <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#059669]">
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              Sudah hafal
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-center gap-2 text-xs text-[#4F6E8C]">
+                          <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Ketuk kartu untuk melihat arti & contoh</span>
+                        </div>
+                      </div>
+
+                      {/* BACK */}
+                      <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#9ACCF0] bg-[#EAF4FC] p-6 shadow-sm shadow-[#0284C7]/10 sm:p-8">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-[#0369A1]">
+                            Bab {currentCard.chapter} · Arti & Contoh Kalimat
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              isWordPlaying
+                                ? onStopAudio()
+                                : onSpeak(currentCard.kana, wordAudioId);
+                            }}
+                            aria-label={`Putar pelafalan ${currentCard.kana}`}
+                            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors ${
+                              isWordPlaying
+                                ? 'bg-[#0369A1] text-white'
+                                : 'bg-white text-[#0369A1] hover:bg-[#F4F9FD]'
+                            }`}
+                          >
+                            {isWordPlaying ? (
+                              <Square
+                                className="h-3.5 w-3.5 fill-current"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Volume2 className="h-4 w-4" aria-hidden="true" />
+                            )}
+                            {isWordPlaying ? 'Hentikan' : 'Dengar'}
+                          </button>
+                        </div>
+
+                        <div className="my-auto space-y-2.5 py-3 text-center">
+                          <div>
+                            {currentCard.kanji && showFurigana && (
+                              <p className="font-jp text-base font-medium text-[#0284C7]">
+                                {currentCard.kana}
+                              </p>
+                            )}
+                            <p className="font-jp text-2xl font-bold text-[#0F2942] sm:text-3xl">
+                              {currentCard.kanji ?? currentCard.kana}
+                            </p>
+                            <p className="mt-0.5 text-xs font-medium text-[#4F6E8C]">
+                              {currentCard.romaji}
+                            </p>
+                          </div>
+
+                          <p className="text-lg font-bold text-[#0F2942] sm:text-xl">
+                            {currentCard.meaning}
+                          </p>
+
+                          <div className="mx-auto mt-3 max-w-md rounded-2xl bg-white/95 px-4 py-3 text-left">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="space-y-1">
+                                <p className="text-base leading-loose text-[#0F2942]">
+                                  <RubyText
+                                    segments={currentCard.exampleSegments}
+                                    showFurigana={showFurigana}
+                                  />
+                                </p>
+                                <p className="text-xs text-[#4F6E8C]">
+                                  {currentCard.exampleId}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  isExamplePlaying
+                                    ? onStopAudio()
+                                    : onSpeak(
+                                        currentCard.exampleJa,
+                                        exampleAudioId,
+                                        0.9
+                                      );
+                                }}
+                                aria-label="Putar contoh kalimat"
+                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                                  isExamplePlaying
+                                    ? 'bg-[#0284C7] text-white'
+                                    : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8]'
+                                }`}
+                              >
+                                {isExamplePlaying ? (
+                                  <Square
+                                    className="h-3.5 w-3.5 fill-current"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Volume2 className="h-4 w-4" aria-hidden="true" />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-center gap-2 text-xs text-[#0369A1]">
+                          <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Ketuk kartu untuk kembali ke depan</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Controls */}
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsFlipped(false);
+                        setCurrentIndex((prev) =>
+                          prev <= 0 ? deck.length - 1 : prev - 1
+                        );
+                      }}
+                      className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-4 text-sm font-medium text-[#0F2942] hover:bg-[#EAF4FC]"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      <span className="hidden sm:inline">Sebelumnya</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onToggleMastered(currentCard.id)}
+                      className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors ${
+                        isMastered
+                          ? 'border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                          : 'bg-[#0284C7] text-white hover:bg-[#0369A1]'
+                      }`}
+                    >
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      {isMastered ? 'Sudah Hafal' : 'Tandai Hafal'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsFlipped(false);
+                        setCurrentIndex((prev) =>
+                          prev >= deck.length - 1 ? 0 : prev + 1
+                        );
+                      }}
+                      className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-4 text-sm font-medium text-[#0F2942] hover:bg-[#EAF4FC]"
+                    >
+                      <span className="hidden sm:inline">Berikutnya</span>
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Word list */}
+            <div className="rounded-3xl border border-[#CFE5F7] bg-white p-4 sm:p-5 lg:col-span-5">
+              <div className="mb-3 flex items-center justify-between px-1">
+                <h2 className="text-sm font-semibold text-[#0F2942]">
+                  Daftar Kosakata ({deck.length})
+                </h2>
+                <span className="text-xs text-[#4F6E8C]">
+                  {selectedChapters.length > 1
+                    ? `${selectedChapters.length} bab gabungan`
+                    : selectedLabel}
+                </span>
+              </div>
+              <ul className="max-h-[440px] divide-y divide-[#EAF4FC] overflow-y-auto pr-1">
+                {deck.map((item, idx) => {
+                  const selected = idx === safeIndex;
+                  const mastered = masteredIds.includes(item.id);
+                  const listAudioId = `kotoba-list-${item.id}`;
+                  const playing = activeAudioId === listAudioId;
+
+                  return (
+                    <li key={item.id} className="flex items-center gap-2 py-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCurrentIndex(idx);
+                          setIsFlipped(false);
+                        }}
+                        className={`flex min-h-[52px] flex-1 items-center justify-between rounded-xl px-3 py-2 text-left transition-colors ${
+                          selected
+                            ? 'bg-[#EAF4FC] text-[#0F2942]'
+                            : 'text-[#0F2942] hover:bg-[#F4F9FD]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <span className="font-jp text-base font-bold">
+                              {item.kanji ?? item.kana}
+                            </span>
+                            {item.kanji && showFurigana && (
+                              <span className="font-jp text-xs text-[#0284C7]">
+                                {item.kana}
+                              </span>
+                            )}
+                          </div>
+                          <p className="truncate text-xs text-[#4F6E8C]">
+                            {selectedChapters.length > 1
+                              ? `Bab ${item.chapter} · ${item.meaning}`
+                              : item.meaning}
+                          </p>
+                        </div>
+                        {mastered && (
+                          <Check
+                            className="ml-2 h-3.5 w-3.5 shrink-0 text-[#059669]"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          playing
+                            ? onStopAudio()
+                            : onSpeak(item.kana, listAudioId)
+                        }
+                        aria-label={`Dengar ${item.kana}`}
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                          playing
+                            ? 'bg-[#0284C7] text-white'
+                            : 'text-[#0284C7] hover:bg-[#EAF4FC]'
+                        }`}
+                      >
+                        {playing ? (
+                          <Square
+                            className="h-3.5 w-3.5 fill-current"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Volume2 className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
