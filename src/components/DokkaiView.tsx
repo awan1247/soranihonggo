@@ -20,6 +20,7 @@ interface DokkaiViewProps {
   activeAudioId: string | null;
   onSpeak: (text: string, id: string, rate?: number) => void;
   onStopAudio: () => void;
+  onAnswerQuestion?: (questionKey: string) => void;
 }
 
 export function DokkaiView({
@@ -30,6 +31,7 @@ export function DokkaiView({
   activeAudioId,
   onSpeak,
   onStopAudio,
+  onAnswerQuestion,
 }: DokkaiViewProps) {
   const chapterData = MINNA_CHAPTERS[selectedChapter];
   const passage = chapterData?.dokkai;
@@ -255,9 +257,10 @@ export function DokkaiView({
                         <button
                           key={opt}
                           type="button"
-                          onClick={() =>
-                            setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
-                          }
+                          onClick={() => {
+                            setAnswers((prev) => ({ ...prev, [q.id]: optIdx }));
+                            onAnswerQuestion?.(`dokkai-${selectedChapter}-${q.id}`);
+                          }}
                           className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 text-left text-sm font-medium transition-colors ${styleClass}`}
                         >
                           <span>

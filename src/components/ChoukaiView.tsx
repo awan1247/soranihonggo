@@ -21,6 +21,7 @@ interface ChoukaiViewProps {
   activeAudioId: string | null;
   onSpeak: (text: string, id: string, rate?: number) => void;
   onStopAudio: () => void;
+  onAnswerQuestion?: (questionKey: string) => void;
 }
 
 export function ChoukaiView({
@@ -31,6 +32,7 @@ export function ChoukaiView({
   activeAudioId,
   onSpeak,
   onStopAudio,
+  onAnswerQuestion,
 }: ChoukaiViewProps) {
   const chapterData = MINNA_CHAPTERS[selectedChapter];
   const mondaiList = chapterData?.choukai ?? [];
@@ -296,12 +298,13 @@ export function ChoukaiView({
                     <button
                       key={option}
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
                         setSelectedAnswers((prev) => ({
                           ...prev,
                           [item.id]: idx,
-                        }))
-                      }
+                        }));
+                        onAnswerQuestion?.(`choukai-${item.id}`);
+                      }}
                       className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-colors ${styleClass}`}
                     >
                       <span>

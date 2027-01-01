@@ -37,6 +37,14 @@ interface KotobaViewProps {
   onStopAudio: () => void;
   masteredIds: string[];
   onToggleMastered: (id: string) => void;
+  onQuizComplete?: (result: {
+    module: 'kotoba';
+    label: string;
+    score: number;
+    correctCount: number;
+    total: number;
+    chapter?: number;
+  }) => void;
 }
 
 interface TaggedKotoba extends KotobaItem {
@@ -158,6 +166,7 @@ export function KotobaView({
   onStopAudio,
   masteredIds,
   onToggleMastered,
+  onQuizComplete,
 }: KotobaViewProps) {
   const initialChapter = MINNA_CHAPTERS[selectedChapter] ? selectedChapter : 1;
   const [internalSelectedChapters, setInternalSelectedChapters] = useState<number[]>([
@@ -491,6 +500,22 @@ export function KotobaView({
             onStopAudio={onStopAudio}
             onBack={() => setQuizMode(false)}
             onRestart={() => setQuizSeed((s) => s + 1)}
+            onQuizComplete={
+              onQuizComplete
+                ? (res) =>
+                    onQuizComplete({
+                      module: 'kotoba',
+                      label: `Kotoba · ${selectedLabel}`,
+                      score: res.score,
+                      correctCount: res.correctCount,
+                      total: res.total,
+                      chapter:
+                        selectedChapters.length === 1
+                          ? selectedChapters[0]
+                          : undefined,
+                    })
+                : undefined
+            }
             backLabel="Kembali ke Flashcard"
           />
         </div>

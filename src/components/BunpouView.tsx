@@ -14,6 +14,14 @@ interface BunpouViewProps {
   activeAudioId: string | null;
   onSpeak: (text: string, id: string, rate?: number) => void;
   onStopAudio: () => void;
+  onQuizComplete?: (result: {
+    module: 'bunpou';
+    label: string;
+    score: number;
+    correctCount: number;
+    total: number;
+    chapter?: number;
+  }) => void;
 }
 
 export function BunpouView({
@@ -24,6 +32,7 @@ export function BunpouView({
   activeAudioId,
   onSpeak,
   onStopAudio,
+  onQuizComplete,
 }: BunpouViewProps) {
   const chapterData = MINNA_CHAPTERS[selectedChapter];
   const [cardOverrides, setCardOverrides] = useState<Record<string, boolean>>({});
@@ -119,6 +128,19 @@ export function BunpouView({
           onSpeak={onSpeak}
           onStopAudio={onStopAudio}
           onBack={() => setQuizMode(false)}
+          onQuizComplete={
+            onQuizComplete
+              ? (res) =>
+                  onQuizComplete({
+                    module: 'bunpou',
+                    label: `Bunpou · Bab ${chapterData.chapter}`,
+                    score: res.score,
+                    correctCount: res.correctCount,
+                    total: res.total,
+                    chapter: chapterData.chapter,
+                  })
+              : undefined
+          }
         />
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">

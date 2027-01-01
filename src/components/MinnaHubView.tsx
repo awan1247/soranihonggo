@@ -9,6 +9,12 @@ import {
 import { MINNA_CHAPTER_LIST, MINNA_CHAPTERS } from '../data/minna';
 import type { TabId } from '../types';
 import { MultiChapterPicker } from './MultiChapterPicker';
+import { StudyGoalsCard } from './StudyGoalsCard';
+import type {
+  GoalPeriod,
+  GoalTargets,
+  StudyGoalsState,
+} from '../utils/studyGoals';
 
 interface MinnaHubViewProps {
   selectedChapter: number;
@@ -22,6 +28,9 @@ interface MinnaHubViewProps {
   onOpenChapter: (chapter: number, tab?: TabId) => void;
   onLaunchMultiKotoba: (mode: 'flashcard' | 'quiz') => void;
   masteredIds: string[];
+  studyGoals: StudyGoalsState;
+  onChangeGoalPeriod: (period: GoalPeriod) => void;
+  onUpdateGoalTargets: (period: GoalPeriod, targets: GoalTargets) => void;
 }
 
 const CHAPTER_RANGES: { id: string; label: string; min: number; max: number }[] = [
@@ -45,6 +54,9 @@ export function MinnaHubView({
   onOpenChapter,
   onLaunchMultiKotoba,
   masteredIds,
+  studyGoals,
+  onChangeGoalPeriod,
+  onUpdateGoalTargets,
 }: MinnaHubViewProps) {
   const [rangeId, setRangeId] = useState<string>('1-10');
   const [searchQuery, setSearchQuery] = useState('');
@@ -134,6 +146,13 @@ export function MinnaHubView({
           </button>
         </div>
       </div>
+
+      {/* Daily / Weekly Study Goals Tracker */}
+      <StudyGoalsCard
+        goals={studyGoals}
+        onChangePeriod={onChangeGoalPeriod}
+        onUpdateTargets={onUpdateGoalTargets}
+      />
 
       {/* Multi-Select Mode Panel */}
       {viewMode === 'multi' ? (

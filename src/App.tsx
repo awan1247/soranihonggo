@@ -3,7 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import {
   ArrowLeft,
   BookOpen,
@@ -34,6 +40,32 @@ import { SkyAtmosphere } from './components/SkyAtmosphere';
 import { MINNA_CHAPTER_LIST } from './data/minna';
 import type { KanjiVolume, TabId } from './types';
 import { useJapaneseSpeech } from './utils/speech';
+import { AuthProfileButton, type SyncStatus } from './components/AuthProfileButton';
+import { auth, googleProvider, testConnection } from './firebase';
+import {
+  fetchCloudProgress,
+  getFriendlyFirebaseError,
+  loadCompletedChapters,
+  loadLastUpdatedMs,
+  loadQuizScores,
+  mergeLocalAndCloud,
+  saveCloudProgress,
+  saveCompletedChapters,
+  saveLastUpdatedMs,
+  saveQuizScores,
+  type LocalProgressSnapshot,
+  type QuizScoreRecord,
+} from './utils/cloudSync';
+import {
+  loadStudyGoals,
+  recordKotobaMastered,
+  recordPracticeAnswered,
+  recordQuizCompleted,
+  saveStudyGoals,
+  type GoalPeriod,
+  type GoalTargets,
+  type StudyGoalsState,
+} from './utils/studyGoals';
 
 const STORAGE_MASTERED_KEY = 'soranihongo_mastered_v3';
 const STORAGE_FURIGANA_KEY = 'soranihongo_show_furigana_v3';
@@ -93,6 +125,38 @@ export default function App() {
     }
   });
   const [hideVoiceNotice, setHideVoiceNotice] = useState(false);
+  const [studyGoals, setStudyGoals] = useState<StudyGoalsState>(() =>
+    loadStudyGoals()
+  );
+  const [completedChapters, setCompletedChapters] = useState<number[]>(() =>
+    loadCompletedChapters()
+  );
+  const [quizScores, setQuizScores] = useState<QuizScoreRecord[]>(() =>
+    loadQuizScores()
+  );
+  const [lastUpdatedMs, setLastUpdatedMs] = useState<number>(() =>
+    loadLastUpdatedMs()
+  );
+
+  // Firebase Auth & Cloud Sync state
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('guest');
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+
+  const cloudHydratedUidRef = useRef<string | null>(null);
+  const isHydratingRef = useRef(false);
+  const lastPushedSignatureRef = useRef<string>('');
+  const localSnapshotRef = useRef<LocalProgressSnapshot>({
+    masteredIds: [],
+    completedChapters: [],
+    quizScores: [],
+    studyGoals,
+    selectedMinnaChapter: 1,
+    showFurigana: true,
+    updatedAtMs: 0,
+  });
 
   const speech = useJapaneseSpeech();
 
@@ -100,6 +164,97 @@ export default function App() {
     () => MINNA_CHAPTER_LIST.filter((c) => c.available).map((c) => c.chapter),
     []
   );
+
+  const formatSyncTime = () =>
+    new Date().toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+  const buildSnapshotSignature = (snap: LocalProgressSnapshot) =>
+    JSON.stringify({
+      m: snap.masteredIds,
+      c: snap.completedChapters,
+      q: snap.quizScores.map((s) => s.id),
+      g: snap.studyGoals,
+      ch: snap.selectedMinnaChapter,
+      f: snap.showFurigana,
+    });
+
+  const applySnapshot = useCallback((snap: LocalProgressSnapshot) => {
+    setMasteredIds(snap.masteredIds);
+    setCompletedChapters(snap.completedChapters);
+    setQuizScores(snap.quizScores);
+    setStudyGoals(snap.studyGoals);
+    setSelectedMinnaChapter(snap.selectedMinnaChapter);
+    setShowFurigana(snap.showFurigana);
+    setLastUpdatedMs(snap.updatedAtMs);
+  }, []);
+
+  const syncWithCloud = useCallback(
+    async (firebaseUser: User) => {
+      setSyncStatus('syncing');
+      setSyncError(null);
+      isHydratingRef.current = true;
+      try {
+        const local = localSnapshotRef.current;
+        const cloud = await fetchCloudProgress(firebaseUser.uid);
+
+        if (!cloud) {
+          const seeded: LocalProgressSnapshot = {
+            ...local,
+            updatedAtMs: local.updatedAtMs || Date.now(),
+          };
+          await saveCloudProgress(firebaseUser, seeded);
+          lastPushedSignatureRef.current = buildSnapshotSignature(seeded);
+          setLastSyncedAt(formatSyncTime());
+          setSyncStatus('synced');
+          cloudHydratedUidRef.current = firebaseUser.uid;
+          return;
+        }
+
+        const { merged, shouldPushToCloud } = mergeLocalAndCloud(local, cloud);
+        applySnapshot(merged);
+        lastPushedSignatureRef.current = buildSnapshotSignature(merged);
+
+        if (shouldPushToCloud) {
+          await saveCloudProgress(firebaseUser, merged);
+        }
+
+        setLastSyncedAt(formatSyncTime());
+        setSyncStatus('synced');
+        cloudHydratedUidRef.current = firebaseUser.uid;
+      } catch (err) {
+        setSyncStatus('error');
+        setSyncError(getFriendlyFirebaseError(err));
+        cloudHydratedUidRef.current = firebaseUser.uid;
+      } finally {
+        isHydratingRef.current = false;
+      }
+    },
+    [applySnapshot]
+  );
+
+  // Keep latest snapshot ref always current for login/manual sync
+  useEffect(() => {
+    localSnapshotRef.current = {
+      masteredIds,
+      completedChapters,
+      quizScores,
+      studyGoals,
+      selectedMinnaChapter,
+      showFurigana,
+      updatedAtMs: lastUpdatedMs,
+    };
+  }, [
+    masteredIds,
+    completedChapters,
+    quizScores,
+    studyGoals,
+    selectedMinnaChapter,
+    showFurigana,
+    lastUpdatedMs,
+  ]);
 
   useEffect(() => {
     try {
@@ -117,14 +272,191 @@ export default function App() {
     }
   }, [showFurigana]);
 
+  useEffect(() => {
+    saveStudyGoals(studyGoals);
+  }, [studyGoals]);
+
+  useEffect(() => {
+    saveCompletedChapters(completedChapters);
+  }, [completedChapters]);
+
+  useEffect(() => {
+    saveQuizScores(quizScores);
+  }, [quizScores]);
+
+  useEffect(() => {
+    if (lastUpdatedMs > 0) {
+      saveLastUpdatedMs(lastUpdatedMs);
+    }
+  }, [lastUpdatedMs]);
+
+  // Boot Firestore connectivity check + Auth state listener
+  useEffect(() => {
+    void testConnection();
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+      setAuthReady(true);
+      if (firebaseUser) {
+        if (cloudHydratedUidRef.current !== firebaseUser.uid) {
+          void syncWithCloud(firebaseUser);
+        }
+      } else {
+        cloudHydratedUidRef.current = null;
+        lastPushedSignatureRef.current = '';
+        setSyncStatus('guest');
+        setSyncError(null);
+        setLastSyncedAt(null);
+      }
+    });
+    return () => unsubscribe();
+  }, [syncWithCloud]);
+
+  // Debounced automatic Cloud Firestore sync for signed-in users
+  useEffect(() => {
+    if (!authReady || !user) return;
+    if (cloudHydratedUidRef.current !== user.uid || isHydratingRef.current) return;
+
+    const currentSnap: LocalProgressSnapshot = {
+      masteredIds,
+      completedChapters,
+      quizScores,
+      studyGoals,
+      selectedMinnaChapter,
+      showFurigana,
+      updatedAtMs: lastUpdatedMs || Date.now(),
+    };
+    const sig = buildSnapshotSignature(currentSnap);
+    if (sig === lastPushedSignatureRef.current) return;
+
+    const timer = window.setTimeout(async () => {
+      setSyncStatus('syncing');
+      try {
+        await saveCloudProgress(user, currentSnap);
+        lastPushedSignatureRef.current = sig;
+        setLastSyncedAt(formatSyncTime());
+        setSyncStatus('synced');
+        setSyncError(null);
+      } catch (err) {
+        setSyncStatus('error');
+        setSyncError(getFriendlyFirebaseError(err));
+      }
+    }, 1200);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    authReady,
+    user,
+    masteredIds,
+    completedChapters,
+    quizScores,
+    studyGoals,
+    selectedMinnaChapter,
+    showFurigana,
+    lastUpdatedMs,
+  ]);
+
+  const markLocalChanged = () => {
+    setLastUpdatedMs(Date.now());
+  };
+
   const handleToggleMastered = (id: string) => {
+    const alreadyMastered = masteredIds.includes(id);
     setMasteredIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
+    if (!alreadyMastered) {
+      setStudyGoals((prev) => recordKotobaMastered(prev, id));
+    }
+    markLocalChanged();
+  };
+
+  const handleChangeGoalPeriod = (period: GoalPeriod) => {
+    setStudyGoals((prev) => ({ ...prev, activePeriod: period }));
+    markLocalChanged();
+  };
+
+  const handleUpdateGoalTargets = (period: GoalPeriod, targets: GoalTargets) => {
+    setStudyGoals((prev) =>
+      period === 'daily'
+        ? { ...prev, dailyTargets: targets }
+        : { ...prev, weeklyTargets: targets }
+    );
+    markLocalChanged();
+  };
+
+  const handleQuizComplete = (result: {
+    module: 'kotoba' | 'bunpou' | 'kanji';
+    label: string;
+    score: number;
+    correctCount: number;
+    total: number;
+    chapter?: number;
+  }) => {
+    setStudyGoals((prev) => recordQuizCompleted(prev));
+    const entry: QuizScoreRecord = {
+      id: `${result.module}-${Date.now()}`,
+      module: result.module,
+      label: result.label,
+      score: result.score,
+      correctCount: result.correctCount,
+      total: result.total,
+      ...(result.chapter !== undefined ? { chapter: result.chapter } : {}),
+      completedAt: new Date().toISOString(),
+    };
+    setQuizScores((prev) => [entry, ...prev].slice(0, 50));
+    if (
+      result.chapter !== undefined &&
+      result.module !== 'kanji' &&
+      result.chapter >= 1 &&
+      result.chapter <= 50
+    ) {
+      setCompletedChapters((prev) =>
+        prev.includes(result.chapter!)
+          ? prev
+          : [...prev, result.chapter!].sort((a, b) => a - b)
+      );
+    }
+    markLocalChanged();
+  };
+
+  const handlePracticeAnswered = (questionKey: string) => {
+    setStudyGoals((prev) => recordPracticeAnswered(prev, questionKey));
+    const dokkaiMatch = /^dokkai-(\d+)-/.exec(questionKey);
+    const chNum = dokkaiMatch ? Number(dokkaiMatch[1]) : selectedMinnaChapter;
+    if (Number.isInteger(chNum) && chNum >= 1 && chNum <= 50) {
+      setCompletedChapters((prev) =>
+        prev.includes(chNum) ? prev : [...prev, chNum].sort((a, b) => a - b)
+      );
+    }
+    markLocalChanged();
+  };
+
+  const handleSignIn = async () => {
+    setSyncError(null);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      setSyncError(getFriendlyFirebaseError(err));
+    }
+  };
+
+  const handleSignOut = async () => {
+    setSyncError(null);
+    try {
+      await signOut(auth);
+    } catch (err) {
+      setSyncError(getFriendlyFirebaseError(err));
+    }
+  };
+
+  const handleManualSync = async () => {
+    if (!user) return;
+    await syncWithCloud(user);
   };
 
   const handleToggleFurigana = () => {
     setShowFurigana((prev) => !prev);
+    markLocalChanged();
   };
 
   const handleTabChange = (tab: TabId) => {
@@ -302,6 +634,22 @@ export default function App() {
               </span>
               <span className="sm:hidden">Kana</span>
             </button>
+
+            <AuthProfileButton
+              user={user}
+              authReady={authReady}
+              syncStatus={syncStatus}
+              syncError={syncError}
+              lastSyncedAt={lastSyncedAt}
+              masteredCount={masteredIds.length}
+              completedChaptersCount={completedChapters.length}
+              quizScores={quizScores}
+              onSignIn={handleSignIn}
+              onSignOut={handleSignOut}
+              onManualSync={handleManualSync}
+              onDismissError={() => setSyncError(null)}
+              compactOnNonHome={!isHome}
+            />
           </div>
         </div>
       </header>
@@ -363,6 +711,9 @@ export default function App() {
             onOpenChapter={handleOpenMinnaChapter}
             onLaunchMultiKotoba={handleLaunchMultiKotoba}
             masteredIds={masteredIds}
+            studyGoals={studyGoals}
+            onChangeGoalPeriod={handleChangeGoalPeriod}
+            onUpdateGoalTargets={handleUpdateGoalTargets}
           />
         )}
 
@@ -394,6 +745,7 @@ export default function App() {
             onStopAudio={speech.stop}
             masteredIds={masteredIds}
             onToggleMastered={handleToggleMastered}
+            onQuizComplete={handleQuizComplete}
           />
         )}
 
@@ -406,6 +758,7 @@ export default function App() {
             activeAudioId={speech.activeId}
             onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
             onStopAudio={speech.stop}
+            onQuizComplete={handleQuizComplete}
           />
         )}
 
@@ -418,6 +771,7 @@ export default function App() {
             activeAudioId={speech.activeId}
             onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
             onStopAudio={speech.stop}
+            onQuizComplete={handleQuizComplete}
           />
         )}
 
@@ -462,6 +816,7 @@ export default function App() {
             activeAudioId={speech.activeId}
             onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
             onStopAudio={speech.stop}
+            onAnswerQuestion={handlePracticeAnswered}
           />
         )}
 
@@ -474,6 +829,7 @@ export default function App() {
             activeAudioId={speech.activeId}
             onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
             onStopAudio={speech.stop}
+            onAnswerQuestion={handlePracticeAnswered}
           />
         )}
 

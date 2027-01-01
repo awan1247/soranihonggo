@@ -1,0 +1,301 @@
+import type { KanjiChapter } from '../../types';
+
+export const kanjiVol2Bab44: KanjiChapter = {
+  volume: 'hijau',
+  chapter: 44,
+  title: 'Konsep Abstrak, Perbandingan & Sikap',
+  entries: [
+    {
+      id: 'bkb2-44-01',
+      character: '較',
+      meaning: 'Membandingkan / Kontras',
+      onyomi: ['カク'],
+      kunyomi: [],
+      strokeCount: 13,
+      compounds: [
+        {
+          word: '比較',
+          segments: [{ text: '比較', reading: 'ひかく' }],
+          reading: 'ひかく',
+          meaning: 'Perbandingan',
+        },
+        {
+          word: '比較的',
+          segments: [{ text: '比較的', reading: 'ひかくてき' }],
+          reading: 'ひかくてき',
+          meaning: 'Relatif / Cukup',
+        },
+        {
+          word: '較差',
+          segments: [{ text: '較差', reading: 'かくさ' }],
+          reading: 'かくさ',
+          meaning: 'Selisih / Perbedaan',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-44-02',
+      character: '反',
+      meaning: 'Berlawanan / Menentang / Balik',
+      onyomi: ['ハン', 'ホン', 'タン'],
+      kunyomi: ['そ・る', 'そ・らす'],
+      strokeCount: 4,
+      compounds: [
+        {
+          word: '反対',
+          segments: [{ text: '反対', reading: 'はんたい' }],
+          reading: 'はんたい',
+          meaning: 'Menentang / Kebalikan',
+        },
+        {
+          word: '反省',
+          segments: [{ text: '反省', reading: 'はんせい' }],
+          reading: 'はんせい',
+          meaning: 'Introspeksi / Refleksi diri',
+        },
+        {
+          word: '反応',
+          segments: [{ text: '反応', reading: 'はんのう' }],
+          reading: 'はんのう',
+          meaning: 'Reaksi / Respons',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-44-03',
+      character: '対',
+      meaning: 'Terhadap / Berlawanan / Pasangan',
+      onyomi: ['タイ', 'ツイ'],
+      kunyomi: [],
+      strokeCount: 7,
+      compounds: [
+        {
+          word: '反対',
+          segments: [{ text: '反対', reading: 'はんたい' }],
+          reading: 'はんたい',
+          meaning: 'Berlawanan / Tidak setuju',
+        },
+        {
+          word: '対象',
+          segments: [{ text: '対象', reading: 'たいしょう' }],
+          reading: 'たいしょう',
+          meaning: 'Sasaran / Target / Objek',
+        },
+        {
+          word: '対応',
+          segments: [{ text: '対応', reading: 'たいおう' }],
+          reading: 'たいおう',
+          meaning: 'Penanganan / Respons',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-44-04',
+      character: '賛',
+      meaning: 'Setuju / Mendukung / Memuji',
+      onyomi: ['サン'],
+      kunyomi: [],
+      strokeCount: 15,
+      compounds: [
+        {
+          word: '賛成',
+          segments: [{ text: '賛成', reading: 'さんせい' }],
+          reading: 'さんせい',
+          meaning: 'Setuju / Mendukung',
+        },
+        {
+          word: '賛否',
+          segments: [{ text: '賛否', reading: 'さんぴ' }],
+          reading: 'さんぴ',
+          meaning: 'Pro dan kontra',
+        },
+        {
+          word: '賞賛',
+          segments: [{ text: '賞賛', reading: 'しょうさん' }],
+          reading: 'しょうさん',
+          meaning: 'Pujian / Penghargaan',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-44-05',
+      character: '共',
+      meaning: 'Bersama / Sama-sama',
+      onyomi: ['キョウ'],
+      kunyomi: ['とも'],
+      strokeCount: 6,
+      compounds: [
+        {
+          word: '共通',
+          segments: [{ text: '共通', reading: 'きょうつう' }],
+          reading: 'きょうつう',
+          meaning: 'Umum / Dimiliki bersama',
+        },
+        {
+          word: '共同',
+          segments: [{ text: '共同', reading: 'きょうどう' }],
+          reading: 'きょうどう',
+          meaning: 'Bersama-sama / Kolaboratif',
+        },
+        {
+          word: '共に',
+          segments: [
+            { text: '共', reading: 'とも' },
+            { text: 'に' },
+          ],
+          reading: 'ともに',
+          meaning: 'Bersama dengan',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-44-06',
+      character: '直',
+      meaning: 'Langsung / Memperbaiki / Lurus',
+      onyomi: ['チョク', 'ジキ'],
+      kunyomi: ['なお・す', 'なお・る', 'ただ・ちに'],
+      strokeCount: 8,
+      compounds: [
+        {
+          word: '直す',
+          segments: [
+            { text: '直', reading: 'なお' },
+            { text: 'す' },
+          ],
+          reading: 'なおす',
+          meaning: 'Memperbaiki',
+        },
+        {
+          word: '直接',
+          segments: [{ text: '直接', reading: 'ちょくせつ' }],
+          reading: 'ちょくせつ',
+          meaning: 'Secara langsung',
+        },
+        {
+          word: '正直',
+          segments: [{ text: '正直', reading: 'しょうじき' }],
+          reading: 'しょうじき',
+          meaning: 'Jujur',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-44-07',
+      character: '因',
+      meaning: 'Penyebab / Faktor',
+      onyomi: ['イン'],
+      kunyomi: ['よ・る'],
+      strokeCount: 6,
+      compounds: [
+        {
+          word: '原因',
+          segments: [{ text: '原因', reading: 'げんいん' }],
+          reading: 'げんいん',
+          meaning: 'Penyebab',
+        },
+        {
+          word: '要因',
+          segments: [{ text: '要因', reading: 'よういん' }],
+          reading: 'よういん',
+          meaning: 'Faktor utama',
+        },
+        {
+          word: '因る',
+          segments: [
+            { text: '因', reading: 'よ' },
+            { text: 'る' },
+          ],
+          reading: 'よる',
+          meaning: 'Disebabkan oleh',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-44-08',
+      character: '果',
+      meaning: 'Hasil / Akibat / Buah',
+      onyomi: ['カ'],
+      kunyomi: ['は・たす', 'は・てる'],
+      strokeCount: 8,
+      compounds: [
+        {
+          word: '結果',
+          segments: [{ text: '結果', reading: 'けっか' }],
+          reading: 'けっか',
+          meaning: 'Hasil / Akibat',
+        },
+        {
+          word: '効果',
+          segments: [{ text: '効果', reading: 'こうか' }],
+          reading: 'こうか',
+          meaning: 'Efek / Khasiat',
+        },
+        {
+          word: '果物',
+          segments: [{ text: '果物', reading: 'くだもの' }],
+          reading: 'くだもの',
+          meaning: 'Buah-buahan',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-44-09',
+      character: '象',
+      meaning: 'Gejala / Objek / Gajah',
+      onyomi: ['ショウ', 'ゾウ'],
+      kunyomi: [],
+      strokeCount: 12,
+      compounds: [
+        {
+          word: '印象',
+          segments: [{ text: '印象', reading: 'いんしょう' }],
+          reading: 'いんしょう',
+          meaning: 'Kesan',
+        },
+        {
+          word: '対象',
+          segments: [{ text: '対象', reading: 'たいしょう' }],
+          reading: 'たいしょう',
+          meaning: 'Objek / Sasaran',
+        },
+        {
+          word: '現象',
+          segments: [{ text: '現象', reading: 'げんしょう' }],
+          reading: 'げんしょう',
+          meaning: 'Fenomena / Gejala',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-44-10',
+      character: '許',
+      meaning: 'Mengizinkan / Memaafkan',
+      onyomi: ['キョ'],
+      kunyomi: ['ゆる・す'],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '許可',
+          segments: [{ text: '許可', reading: 'きょか' }],
+          reading: 'きょか',
+          meaning: 'Izin / Persetujuan',
+        },
+        {
+          word: '許す',
+          segments: [
+            { text: '許', reading: 'ゆる' },
+            { text: 'す' },
+          ],
+          reading: 'ゆるす',
+          meaning: 'Memaafkan / Mengizinkan',
+        },
+        {
+          word: '免許',
+          segments: [{ text: '免許', reading: 'めんきょ' }],
+          reading: 'めんきょ',
+          meaning: 'Lisensi / SIM',
+        },
+      ],
+    },
+  ],
+};

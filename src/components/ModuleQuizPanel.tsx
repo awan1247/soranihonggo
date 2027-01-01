@@ -30,6 +30,12 @@ interface ModuleQuizPanelProps {
   showLocalFuriganaToggle?: boolean;
   /** Optional callback to generate a fresh shuffled quiz on restart. */
   onRestart?: () => void;
+  /** Optional callback invoked once when the user submits the quiz. */
+  onQuizComplete?: (result: {
+    score: number;
+    correctCount: number;
+    total: number;
+  }) => void;
   backLabel?: string;
 }
 
@@ -45,6 +51,7 @@ export function ModuleQuizPanel({
   defaultHideQuestionFurigana = false,
   showLocalFuriganaToggle = false,
   onRestart,
+  onQuizComplete,
   backLabel = 'Kembali Belajar',
 }: ModuleQuizPanelProps) {
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -416,6 +423,7 @@ export function ModuleQuizPanel({
             onClick={() => {
               onStopAudio();
               setSubmitted(true);
+              onQuizComplete?.({ score, correctCount, total });
             }}
             className="inline-flex min-h-[46px] items-center rounded-xl bg-[#0284C7] px-5 text-sm font-semibold text-white hover:bg-[#0369A1] disabled:bg-[#9ACCF0]"
           >

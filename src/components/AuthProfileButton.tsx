@@ -1,0 +1,391 @@
+import { useEffect, useRef, useState } from 'react';
+import type { User } from 'firebase/auth';
+import {
+  CheckCircle2,
+  CloudOff,
+  Loader2,
+  LogOut,
+  RefreshCw,
+  User as UserIcon,
+} from 'lucide-react';
+import { sanitizeSafeUrl, type QuizScoreRecord } from '../utils/cloudSync';
+
+export type SyncStatus = 'guest' | 'syncing' | 'synced' | 'error';
+
+interface AuthProfileButtonProps {
+  user: User | null;
+  authReady: boolean;
+  syncStatus: SyncStatus;
+  syncError: string | null;
+  lastSyncedAt: string | null;
+  masteredCount: number;
+  completedChaptersCount: number;
+  quizScores: QuizScoreRecord[];
+  onSignIn: () => Promise<void>;
+  onSignOut: () => Promise<void>;
+  onManualSync: () => Promise<void>;
+  onDismissError: () => void;
+  compactOnNonHome?: boolean;
+}
+
+function GoogleIcon() {
+  return (
+    <svg
+      className="h-4 w-4 shrink-0"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+      />
+    </svg>
+  );
+}
+
+function getInitials(name: string | null | undefined): string {
+  if (!name) return 'S';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'S';
+  if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+export function AuthProfileButton({
+  user,
+  authReady,
+  syncStatus,
+  syncError,
+  lastSyncedAt,
+  masteredCount,
+  completedChaptersCount,
+  quizScores,
+  onSignIn,
+  onSignOut,
+  onManualSync,
+  onDismissError,
+  compactOnNonHome = false,
+}: AuthProfileButtonProps) {
+  const [open, setOpen] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const safePhoto = sanitizeSafeUrl(user?.photoURL);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [safePhoto]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [open]);
+
+  const handleLoginClick = async () => {
+    if (signingIn) return;
+    setSigningIn(true);
+    try {
+      await onSignIn();
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleLogoutClick = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await onSignOut();
+      setOpen(false);
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  if (!authReady) {
+    return (
+      <div
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#CFE5F7] bg-white/80 text-[#0284C7]"
+        aria-label="Memeriksa status akun"
+      >
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div ref={containerRef} className="relative shrink-0">
+        <button
+          type="button"
+          onClick={handleLoginClick}
+          disabled={signingIn}
+          title="Masuk dengan Google untuk sinkronisasi progres antar perangkat (atau lanjut sebagai Tamu secara lokal)"
+          className="inline-flex min-h-[36px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#CFE5F7] bg-white px-2.5 text-xs font-semibold text-[#0F2942] shadow-sm transition-colors hover:border-[#9ACCF0] hover:bg-[#F4F9FD] focus-visible:outline-2 focus-visible:outline-[#0284C7] disabled:opacity-60 sm:px-3"
+        >
+          {signingIn ? (
+            <Loader2
+              className="h-4 w-4 shrink-0 animate-spin text-[#0284C7]"
+              aria-hidden="true"
+            />
+          ) : (
+            <GoogleIcon />
+          )}
+          <span className={compactOnNonHome ? 'hidden sm:inline' : 'inline'}>
+            {signingIn ? (
+              'Memuat...'
+            ) : (
+              <>
+                <span className="hidden sm:inline">Masuk dengan Google</span>
+                <span className="sm:hidden">Masuk</span>
+              </>
+            )}
+          </span>
+        </button>
+
+        {syncError && (
+          <div
+            role="alert"
+            className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[#FECACA] bg-white p-3.5 text-xs text-[#991B1B] shadow-lg"
+          >
+            <p className="leading-relaxed">{syncError}</p>
+            <div className="mt-2 flex items-center justify-between">
+              <span className="text-[11px] text-[#4F6E8C]">
+                Mode Tamu (lokal) tetap aktif.
+              </span>
+              <button
+                type="button"
+                onClick={onDismissError}
+                className="font-semibold text-[#0369A1] hover:underline"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const displayName = user.displayName || 'Pengguna SoraNihongo';
+  const shortName = displayName.split(/\s+/)[0];
+  const recentScores = quizScores.slice(0, 3);
+
+  return (
+    <div ref={containerRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="inline-flex min-h-[36px] max-w-[190px] items-center gap-2 rounded-lg border border-[#CFE5F7] bg-white/95 py-1 pl-1 pr-2.5 text-xs font-semibold text-[#0F2942] shadow-sm transition-colors hover:border-[#9ACCF0] hover:bg-[#F4F9FD] focus-visible:outline-2 focus-visible:outline-[#0284C7]"
+      >
+        {safePhoto && !imgFailed ? (
+          <img
+            src={safePhoto}
+            alt={displayName}
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="h-7 w-7 shrink-0 rounded-md object-cover"
+          />
+        ) : (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#E5F1FA] text-[11px] font-bold text-[#0369A1]">
+            {getInitials(displayName)}
+          </span>
+        )}
+        <span
+          className={`truncate ${
+            compactOnNonHome ? 'hidden sm:inline' : 'inline'
+          }`}
+        >
+          {shortName}
+        </span>
+        {syncStatus === 'syncing' ? (
+          <Loader2
+            className="h-3.5 w-3.5 shrink-0 animate-spin text-[#0284C7]"
+            aria-label="Sedang menyinkronkan"
+          />
+        ) : syncStatus === 'error' ? (
+          <CloudOff
+            className="h-3.5 w-3.5 shrink-0 text-[#DC2626]"
+            aria-label="Sinkronisasi gagal"
+          />
+        ) : (
+          <CheckCircle2
+            className="h-3.5 w-3.5 shrink-0 text-[#059669]"
+            aria-label="Tersinkron ke cloud"
+          />
+        )}
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white shadow-xl shadow-[#0284C7]/10"
+        >
+          {/* User Identity */}
+          <div className="flex items-center gap-3 border-b border-[#EAF4FC] bg-[#F8FBFE] p-4">
+            {safePhoto && !imgFailed ? (
+              <img
+                src={safePhoto}
+                alt={displayName}
+                referrerPolicy="no-referrer"
+                onError={() => setImgFailed(true)}
+                className="h-11 w-11 shrink-0 rounded-2xl border border-[#CFE5F7] object-cover"
+              />
+            ) : (
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E5F1FA] text-sm font-bold text-[#0369A1]">
+                <UserIcon className="h-5 w-5" aria-hidden="true" />
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-[#0F2942]">
+                {displayName}
+              </p>
+              {user.email && (
+                <p className="truncate text-[11px] text-[#4F6E8C]">
+                  {user.email}
+                </p>
+              )}
+              <p
+                className={`mt-0.5 text-[11px] font-medium ${
+                  syncStatus === 'error'
+                    ? 'text-[#DC2626]'
+                    : syncStatus === 'syncing'
+                      ? 'text-[#0284C7]'
+                      : 'text-[#047857]'
+                }`}
+              >
+                {syncStatus === 'syncing'
+                  ? 'Menyinkronkan ke Cloud...'
+                  : syncStatus === 'error'
+                    ? 'Sinkronisasi tertunda (tersimpan lokal)'
+                    : lastSyncedAt
+                      ? `Tersinkron · ${lastSyncedAt}`
+                      : 'Terhubung ke Cloud'}
+              </p>
+            </div>
+          </div>
+
+          {/* Sync Error Notice */}
+          {syncError && (
+            <div className="mx-3.5 mt-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[11px] leading-relaxed text-[#991B1B]">
+              {syncError}
+            </div>
+          )}
+
+          {/* Progress Summary */}
+          <div className="grid grid-cols-3 gap-2 p-3.5">
+            <div className="rounded-2xl bg-[#F4F9FD] px-2.5 py-2 text-center">
+              <p className="text-base font-bold text-[#0284C7] tabular-nums">
+                {masteredCount}
+              </p>
+              <p className="text-[10px] font-medium text-[#4F6E8C]">
+                Kotoba
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#F4F9FD] px-2.5 py-2 text-center">
+              <p className="text-base font-bold text-[#0F2942] tabular-nums">
+                {completedChaptersCount}
+              </p>
+              <p className="text-[10px] font-medium text-[#4F6E8C]">
+                Bab Selesai
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#F4F9FD] px-2.5 py-2 text-center">
+              <p className="text-base font-bold text-[#047857] tabular-nums">
+                {quizScores.length}
+              </p>
+              <p className="text-[10px] font-medium text-[#4F6E8C]">
+                Skor Kuis
+              </p>
+            </div>
+          </div>
+
+          {/* Recent Quiz Scores */}
+          {recentScores.length > 0 && (
+            <div className="border-t border-[#EAF4FC] px-4 py-3">
+              <p className="mb-2 text-[11px] font-semibold text-[#4F6E8C]">
+                Riwayat Kuis Terakhir
+              </p>
+              <ul className="space-y-1.5">
+                {recentScores.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex items-center justify-between gap-2 text-xs"
+                  >
+                    <span className="truncate text-[#294B6A]">{s.label}</span>
+                    <span className="shrink-0 font-bold text-[#0369A1] tabular-nums">
+                      {s.score} ({s.correctCount}/{s.total})
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Actions */}
+          <div className="flex flex-col gap-2 border-t border-[#EAF4FC] bg-[#F8FBFE] p-3.5">
+            <button
+              type="button"
+              onClick={() => void onManualSync()}
+              disabled={syncStatus === 'syncing'}
+              className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-[#CFE5F7] bg-white px-3 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC] disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${
+                  syncStatus === 'syncing' ? 'animate-spin' : ''
+                }`}
+                aria-hidden="true"
+              />
+              Sinkronkan Sekarang
+            </button>
+            <button
+              type="button"
+              onClick={handleLogoutClick}
+              disabled={signingOut}
+              className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] disabled:opacity-50"
+            >
+              {signingOut ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              Keluar
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

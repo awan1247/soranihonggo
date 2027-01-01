@@ -1,0 +1,298 @@
+import type { KanjiChapter } from '../../types';
+
+export const kanjiVol2Bab43: KanjiChapter = {
+  volume: 'hijau',
+  chapter: 43,
+  title: 'Perubahan, Sejarah & Perjalanan Waktu',
+  entries: [
+    {
+      id: 'bkb2-43-01',
+      character: '移',
+      meaning: 'Berpindah / Memindahkan',
+      onyomi: ['イ'],
+      kunyomi: ['うつ・る', 'うつ・す'],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '移動',
+          segments: [{ text: '移動', reading: 'いどう' }],
+          reading: 'いどう',
+          meaning: 'Perpindahan / Bergerak',
+        },
+        {
+          word: '移る',
+          segments: [
+            { text: '移', reading: 'うつ' },
+            { text: 'る' },
+          ],
+          reading: 'うつる',
+          meaning: 'Pindah / Beralih',
+        },
+        {
+          word: '移民',
+          segments: [{ text: '移民', reading: 'いみん' }],
+          reading: 'いみん',
+          meaning: 'Imigran / Migrasi',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-43-02',
+      character: '過',
+      meaning: 'Melewati / Berlebihan / Masa lalu',
+      onyomi: ['カ'],
+      kunyomi: ['す・ぎる', 'す・ごす'],
+      strokeCount: 12,
+      compounds: [
+        {
+          word: '過去',
+          segments: [{ text: '過去', reading: 'かこ' }],
+          reading: 'かこ',
+          meaning: 'Masa lalu',
+        },
+        {
+          word: '過ごす',
+          segments: [
+            { text: '過', reading: 'す' },
+            { text: 'ごす' },
+          ],
+          reading: 'すごす',
+          meaning: 'Menghabiskan waktu',
+        },
+        {
+          word: '通過',
+          segments: [{ text: '通過', reading: 'つうか' }],
+          reading: 'つうか',
+          meaning: 'Melewati / Lolos',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-43-03',
+      character: '以',
+      meaning: 'Dengan / Lebih dari / Sejak',
+      onyomi: ['イ'],
+      kunyomi: [],
+      strokeCount: 5,
+      compounds: [
+        {
+          word: '以上',
+          segments: [{ text: '以上', reading: 'いじょう' }],
+          reading: 'いじょう',
+          meaning: 'Lebih dari / Sekian',
+        },
+        {
+          word: '以下',
+          segments: [{ text: '以下', reading: 'いか' }],
+          reading: 'いか',
+          meaning: 'Kurang dari / Di bawah',
+        },
+        {
+          word: '以前',
+          segments: [{ text: '以前', reading: 'いぜん' }],
+          reading: 'いぜん',
+          meaning: 'Sebelumnya / Dahulu',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-43-04',
+      character: '史',
+      meaning: 'Sejarah / Catatan masa lalu',
+      onyomi: ['シ'],
+      kunyomi: [],
+      strokeCount: 5,
+      compounds: [
+        {
+          word: '歴史',
+          segments: [{ text: '歴史', reading: 'れきし' }],
+          reading: 'れきし',
+          meaning: 'Sejarah',
+        },
+        {
+          word: '日本史',
+          segments: [{ text: '日本史', reading: 'にほんし' }],
+          reading: 'にほんし',
+          meaning: 'Sejarah Jepang',
+        },
+        {
+          word: '世界史',
+          segments: [{ text: '世界史', reading: 'せかいし' }],
+          reading: 'せかいし',
+          meaning: 'Sejarah dunia',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-43-05',
+      character: '期',
+      meaning: 'Periode / Masa / Jangka waktu',
+      onyomi: ['キ', 'ゴ'],
+      kunyomi: [],
+      strokeCount: 12,
+      compounds: [
+        {
+          word: '期間',
+          segments: [{ text: '期間', reading: 'きかん' }],
+          reading: 'きかん',
+          meaning: 'Jangka waktu / Periode',
+        },
+        {
+          word: '期待',
+          segments: [{ text: '期待', reading: 'きたい' }],
+          reading: 'きたい',
+          meaning: 'Harapan / Ekspektasi',
+        },
+        {
+          word: '学期',
+          segments: [{ text: '学期', reading: 'がっき' }],
+          reading: 'がっき',
+          meaning: 'Semester',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-43-06',
+      character: '末',
+      meaning: 'Akhir / Ujung',
+      onyomi: ['マツ', 'バツ'],
+      kunyomi: ['すえ'],
+      strokeCount: 5,
+      compounds: [
+        {
+          word: '週末',
+          segments: [{ text: '週末', reading: 'しゅうまつ' }],
+          reading: 'しゅうまつ',
+          meaning: 'Akhir pekan',
+        },
+        {
+          word: '月末',
+          segments: [{ text: '月末', reading: 'げつまつ' }],
+          reading: 'げつまつ',
+          meaning: 'Akhir bulan',
+        },
+        {
+          word: '年末',
+          segments: [{ text: '年末', reading: 'ねんまつ' }],
+          reading: 'ねんまつ',
+          meaning: 'Akhir tahun',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-43-07',
+      character: '未',
+      meaning: 'Belum',
+      onyomi: ['ミ'],
+      kunyomi: [],
+      strokeCount: 5,
+      compounds: [
+        {
+          word: '未来',
+          segments: [{ text: '未来', reading: 'みらい' }],
+          reading: 'みらい',
+          meaning: 'Masa depan',
+        },
+        {
+          word: '未満',
+          segments: [{ text: '未満', reading: 'みまん' }],
+          reading: 'みまん',
+          meaning: 'Di bawah / Kurang dari',
+        },
+        {
+          word: '未知',
+          segments: [{ text: '未知', reading: 'みち' }],
+          reading: 'みち',
+          meaning: 'Belum diketahui / Asing',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-43-08',
+      character: '初',
+      meaning: 'Pertama / Awal / Mula-mula',
+      onyomi: ['ショ'],
+      kunyomi: ['はじ・めて', 'はつ'],
+      strokeCount: 7,
+      compounds: [
+        {
+          word: '初めて',
+          segments: [
+            { text: '初', reading: 'はじ' },
+            { text: 'めて' },
+          ],
+          reading: 'はじめて',
+          meaning: 'Pertama kali',
+        },
+        {
+          word: '最初',
+          segments: [{ text: '最初', reading: 'さいしょ' }],
+          reading: 'さいしょ',
+          meaning: 'Paling awal / Pertama',
+        },
+        {
+          word: '初級',
+          segments: [{ text: '初級', reading: 'しょきゅう' }],
+          reading: 'しょきゅう',
+          meaning: 'Tingkat pemula',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-43-09',
+      character: '昨',
+      meaning: 'Kemarin / Yang lalu',
+      onyomi: ['サク'],
+      kunyomi: [],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '昨日',
+          segments: [{ text: '昨日', reading: 'きのう' }],
+          reading: 'きのう',
+          meaning: 'Kemarin',
+        },
+        {
+          word: '昨年',
+          segments: [{ text: '昨年', reading: 'さくねん' }],
+          reading: 'さくねん',
+          meaning: 'Tahun lalu (formal)',
+        },
+        {
+          word: '昨夜',
+          segments: [{ text: '昨夜', reading: 'さくや' }],
+          reading: 'さくや',
+          meaning: 'Tadi malam',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-43-10',
+      character: '改',
+      meaning: 'Memperbaiki / Mengubah / Mereformasi',
+      onyomi: ['カイ'],
+      kunyomi: ['あらた・める', 'あらた・まる'],
+      strokeCount: 7,
+      compounds: [
+        {
+          word: '改善',
+          segments: [{ text: '改善', reading: 'かいぜん' }],
+          reading: 'かいぜん',
+          meaning: 'Perbaikan / Peningkatan',
+        },
+        {
+          word: '改正',
+          segments: [{ text: '改正', reading: 'かいせい' }],
+          reading: 'かいせい',
+          meaning: 'Revisi / Perubahan aturan',
+        },
+        {
+          word: '改札',
+          segments: [{ text: '改札', reading: 'かいさつ' }],
+          reading: 'かいさつ',
+          meaning: 'Gerbang tiket stasiun',
+        },
+      ],
+    },
+  ],
+};

@@ -31,6 +31,20 @@ import { kanjiVol2Bab28 } from './vol2Bab28';
 import { kanjiVol2Bab29 } from './vol2Bab29';
 import { kanjiVol2Bab30 } from './vol2Bab30';
 import { kanjiVol2Bab31 } from './vol2Bab31';
+import { kanjiVol2Bab32 } from './vol2Bab32';
+import { kanjiVol2Bab33 } from './vol2Bab33';
+import { kanjiVol2Bab34 } from './vol2Bab34';
+import { kanjiVol2Bab35 } from './vol2Bab35';
+import { kanjiVol2Bab36 } from './vol2Bab36';
+import { kanjiVol2Bab37 } from './vol2Bab37';
+import { kanjiVol2Bab38 } from './vol2Bab38';
+import { kanjiVol2Bab39 } from './vol2Bab39';
+import { kanjiVol2Bab40 } from './vol2Bab40';
+import { kanjiVol2Bab41 } from './vol2Bab41';
+import { kanjiVol2Bab42 } from './vol2Bab42';
+import { kanjiVol2Bab43 } from './vol2Bab43';
+import { kanjiVol2Bab44 } from './vol2Bab44';
+import { kanjiVol2Bab45 } from './vol2Bab45';
 
 export const KANJI_VOLUME_META: Record<
   KanjiVolume,
@@ -104,6 +118,20 @@ export const KANJI_CHAPTERS_BY_VOLUME: Record<
     29: kanjiVol2Bab29,
     30: kanjiVol2Bab30,
     31: kanjiVol2Bab31,
+    32: kanjiVol2Bab32,
+    33: kanjiVol2Bab33,
+    34: kanjiVol2Bab34,
+    35: kanjiVol2Bab35,
+    36: kanjiVol2Bab36,
+    37: kanjiVol2Bab37,
+    38: kanjiVol2Bab38,
+    39: kanjiVol2Bab39,
+    40: kanjiVol2Bab40,
+    41: kanjiVol2Bab41,
+    42: kanjiVol2Bab42,
+    43: kanjiVol2Bab43,
+    44: kanjiVol2Bab44,
+    45: kanjiVol2Bab45,
   },
 };
 

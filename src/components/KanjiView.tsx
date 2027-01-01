@@ -29,6 +29,14 @@ interface KanjiViewProps {
   activeAudioId: string | null;
   onSpeak: (text: string, id: string, rate?: number) => void;
   onStopAudio: () => void;
+  onQuizComplete?: (result: {
+    module: 'kanji';
+    label: string;
+    score: number;
+    correctCount: number;
+    total: number;
+    chapter?: number;
+  }) => void;
 }
 
 type KanjiQuizMode = 'reading' | 'character' | 'meaning_hidden';
@@ -260,6 +268,7 @@ export function KanjiView({
   activeAudioId,
   onSpeak,
   onStopAudio,
+  onQuizComplete,
 }: KanjiViewProps) {
   const [internalVolume, setInternalVolume] = useState<KanjiVolume>('merah');
   const volume = volumeProp ?? internalVolume;
@@ -686,6 +695,18 @@ export function KanjiView({
             onStopAudio={onStopAudio}
             onBack={() => setActiveQuizMode(null)}
             onRestart={() => setQuizSeed((s) => s + 1)}
+            onQuizComplete={
+              onQuizComplete
+                ? (res) =>
+                    onQuizComplete({
+                      module: 'kanji',
+                      label: `Kanji · ${activeQuizMeta.title} (${selectedLabel})`,
+                      score: res.score,
+                      correctCount: res.correctCount,
+                      total: res.total,
+                    })
+                : undefined
+            }
             defaultHideQuestionFurigana={activeQuizMode === 'meaning_hidden'}
             showLocalFuriganaToggle={activeQuizMode === 'meaning_hidden'}
             backLabel="Kembali ke Kanji"
