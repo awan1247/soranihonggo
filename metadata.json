@@ -1,0 +1,6 @@
+{
+  "name": "SoraNihongo",
+  "description": "Aplikasi web belajar bahasa Jepang level pemula (JLPT N5) dengan flashcard Kotoba, tata bahasa Bunpou, percakapan Kaiwa, latihan Choukai, bacaan Dokkai, dan Kuis interaktif menggunakan Web Speech API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
