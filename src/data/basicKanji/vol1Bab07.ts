@@ -1,0 +1,305 @@
+import type { KanjiChapter } from '../../types';
+
+export const kanjiVol1Bab07: KanjiChapter = {
+  volume: 'merah',
+  chapter: 7,
+  title: 'Waktu, Hari & Aktivitas Harian',
+  entries: [
+    {
+      id: 'bkb7-01',
+      character: '今',
+      meaning: 'Sekarang',
+      onyomi: ['コン', 'キン'],
+      kunyomi: ['いま'],
+      strokeCount: 4,
+      compounds: [
+        {
+          word: '今日',
+          segments: [{ text: '今日', reading: 'きょう' }],
+          reading: 'きょう',
+          meaning: 'Hari ini',
+        },
+        {
+          word: '今月',
+          segments: [{ text: '今月', reading: 'こんげつ' }],
+          reading: 'こんげつ',
+          meaning: 'Bulan ini',
+        },
+        {
+          word: '今',
+          segments: [{ text: '今', reading: 'いま' }],
+          reading: 'いま',
+          meaning: 'Sekarang',
+        },
+      ],
+    },
+    {
+      id: 'bkb7-02',
+      character: '週',
+      meaning: 'Minggu / Pekan',
+      onyomi: ['シュウ'],
+      kunyomi: [],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '今週',
+          segments: [{ text: '今週', reading: 'こんしゅう' }],
+          reading: 'こんしゅう',
+          meaning: 'Minggu ini',
+        },
+        {
+          word: '来週',
+          segments: [{ text: '来週', reading: 'らいしゅう' }],
+          reading: 'らいしゅう',
+          meaning: 'Minggu depan',
+        },
+        {
+          word: '毎週',
+          segments: [{ text: '毎週', reading: 'まいしゅう' }],
+          reading: 'まいしゅう',
+          meaning: 'Setiap minggu',
+        },
+      ],
+    },
+    {
+      id: 'bkb7-03',
+      character: '朝',
+      meaning: 'Pagi',
+      onyomi: ['チョウ'],
+      kunyomi: ['あさ'],
+      strokeCount: 12,
+      compounds: [
+        {
+          word: '朝',
+          segments: [{ text: '朝', reading: 'あさ' }],
+          reading: 'あさ',
+          meaning: 'Pagi',
+        },
+        {
+          word: '今朝',
+          segments: [{ text: '今朝', reading: 'けさ' }],
+          reading: 'けさ',
+          meaning: 'Tadi pagi / Pagi ini',
+        },
+        {
+          word: '朝ご飯',
+          segments: [
+            { text: '朝', reading: 'あさ' },
+            { text: 'ご' },
+            { text: '飯', reading: 'はん' },
+          ],
+          reading: 'あさごはん',
+          meaning: 'Sarapan',
+        },
+      ],
+    },
+    {
+      id: 'bkb7-04',
+      character: '昼',
+      meaning: 'Siang',
+      onyomi: ['チュウ'],
+      kunyomi: ['ひる'],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '昼',
+          segments: [{ text: '昼', reading: 'ひる' }],
+          reading: 'ひる',
+          meaning: 'Siang hari',
+        },
+        {
+          word: '昼休み',
+          segments: [
+            { text: '昼休', reading: 'ひるやす' },
+            { text: 'み' },
+          ],
+          reading: 'ひるやすみ',
+          meaning: 'Istirahat siang',
+        },
+        {
+          word: '昼食',
+          segments: [{ text: '昼食', reading: 'ちゅうしょく' }],
+          reading: 'ちゅうしょく',
+          meaning: 'Makan siang (formal)',
+        },
+      ],
+    },
+    {
+      id: 'bkb7-05',
+      character: '夜',
+      meaning: 'Malam',
+      onyomi: ['ヤ'],
+      kunyomi: ['よる', 'よ'],
+      strokeCount: 8,
+      compounds: [
+        {
+          word: '夜',
+          segments: [{ text: '夜', reading: 'よる' }],
+          reading: 'よる',
+          meaning: 'Malam hari',
+        },
+        {
+          word: '今夜',
+          segments: [{ text: '今夜', reading: 'こんや' }],
+          reading: 'こんや',
+          meaning: 'Malam ini',
+        },
+        {
+          word: '夜景',
+          segments: [{ text: '夜景', reading: 'やけい' }],
+          reading: 'やけい',
+          meaning: 'Pemandangan malam',
+        },
+      ],
+    },
+    {
+      id: 'bkb7-06',
+      character: '午',
+      meaning: 'Tengah Hari',
+      onyomi: ['ゴ'],
+      kunyomi: [],
+      strokeCount: 4,
+      compounds: [
+        {
+          word: '午前',
+          segments: [{ text: '午前', reading: 'ごぜん' }],
+          reading: 'ごぜん',
+          meaning: 'Pagi / A.M.',
+        },
+        {
+          word: '午後',
+          segments: [{ text: '午後', reading: 'ごご' }],
+          reading: 'ごご',
+          meaning: 'Siang-malam / P.M.',
+        },
+        {
+          word: '正午',
+          segments: [{ text: '正午', reading: 'しょうご' }],
+          reading: 'しょうご',
+          meaning: 'Tengah hari (pukul 12:00)',
+        },
+      ],
+    },
+    {
+      id: 'bkb7-07',
+      character: '前',
+      meaning: 'Depan / Sebelum',
+      onyomi: ['ゼン'],
+      kunyomi: ['まえ'],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '前',
+          segments: [{ text: '前', reading: 'まえ' }],
+          reading: 'まえ',
+          meaning: 'Depan / Sebelum',
+        },
+        {
+          word: '名前',
+          segments: [{ text: '名前', reading: 'なまえ' }],
+          reading: 'なまえ',
+          meaning: 'Nama',
+        },
+        {
+          word: '午前中',
+          segments: [{ text: '午前中', reading: 'ごぜんちゅう' }],
+          reading: 'ごぜんちゅう',
+          meaning: 'Sepanjang pagi',
+        },
+      ],
+    },
+    {
+      id: 'bkb7-08',
+      character: '後',
+      meaning: 'Belakang / Sesudah',
+      onyomi: ['ゴ', 'コウ'],
+      kunyomi: ['うし・ろ', 'あと'],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '後ろ',
+          segments: [
+            { text: '後', reading: 'うし' },
+            { text: 'ろ' },
+          ],
+          reading: 'うしろ',
+          meaning: 'Di belakang',
+        },
+        {
+          word: '後で',
+          segments: [
+            { text: '後', reading: 'あと' },
+            { text: 'で' },
+          ],
+          reading: 'あとで',
+          meaning: 'Nanti / Setelah itu',
+        },
+        {
+          word: '最後',
+          segments: [{ text: '最後', reading: 'さいご' }],
+          reading: 'さいご',
+          meaning: 'Terakhir',
+        },
+      ],
+    },
+    {
+      id: 'bkb7-09',
+      character: '間',
+      meaning: 'Antara / Ruang / Waktu',
+      onyomi: ['カン', 'ケン'],
+      kunyomi: ['あいだ', 'ま'],
+      strokeCount: 12,
+      compounds: [
+        {
+          word: '時間',
+          segments: [{ text: '時間', reading: 'じかん' }],
+          reading: 'じかん',
+          meaning: 'Waktu / Jam',
+        },
+        {
+          word: '間',
+          segments: [{ text: '間', reading: 'あいだ' }],
+          reading: 'あいだ',
+          meaning: 'Di antara',
+        },
+        {
+          word: '一週間',
+          segments: [{ text: '一週間', reading: 'いっしゅうかん' }],
+          reading: 'いっしゅうかん',
+          meaning: 'Satu minggu',
+        },
+      ],
+    },
+    {
+      id: 'bkb7-10',
+      character: '来',
+      meaning: 'Datang / Berikutnya',
+      onyomi: ['ライ'],
+      kunyomi: ['く・る'],
+      strokeCount: 7,
+      compounds: [
+        {
+          word: '来る',
+          segments: [
+            { text: '来', reading: 'く' },
+            { text: 'る' },
+          ],
+          reading: 'くる',
+          meaning: 'Datang',
+        },
+        {
+          word: '来月',
+          segments: [{ text: '来月', reading: 'らいげつ' }],
+          reading: 'らいげつ',
+          meaning: 'Bulan depan',
+        },
+        {
+          word: '将来',
+          segments: [{ text: '将来', reading: 'しょうらい' }],
+          reading: 'しょうらい',
+          meaning: 'Masa depan',
+        },
+      ],
+    },
+  ],
+};

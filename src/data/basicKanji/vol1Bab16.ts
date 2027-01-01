@@ -1,0 +1,301 @@
+import type { KanjiChapter } from '../../types';
+
+export const kanjiVol1Bab16: KanjiChapter = {
+  volume: 'merah',
+  chapter: 16,
+  title: 'Warna & Ciri Fisik',
+  entries: [
+    {
+      id: 'bkb16-01',
+      character: '黒',
+      meaning: 'Hitam',
+      onyomi: ['コク'],
+      kunyomi: ['くろ', 'くろ・い'],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '黒い',
+          segments: [
+            { text: '黒', reading: 'くろ' },
+            { text: 'い' },
+          ],
+          reading: 'くろい',
+          meaning: 'Hitam',
+        },
+        {
+          word: '黒板',
+          segments: [{ text: '黒板', reading: 'こくばん' }],
+          reading: 'こくばん',
+          meaning: 'Papan tulis',
+        },
+        {
+          word: '白黒',
+          segments: [{ text: '白黒', reading: 'しろくろ' }],
+          reading: 'しろくろ',
+          meaning: 'Hitam putih',
+        },
+      ],
+    },
+    {
+      id: 'bkb16-02',
+      character: '赤',
+      meaning: 'Merah',
+      onyomi: ['セキ', 'シャク'],
+      kunyomi: ['あか', 'あか・い'],
+      strokeCount: 7,
+      compounds: [
+        {
+          word: '赤い',
+          segments: [
+            { text: '赤', reading: 'あか' },
+            { text: 'い' },
+          ],
+          reading: 'あかい',
+          meaning: 'Merah',
+        },
+        {
+          word: '赤ちゃん',
+          segments: [
+            { text: '赤', reading: 'あか' },
+            { text: 'ちゃん' },
+          ],
+          reading: 'あかちゃん',
+          meaning: 'Bayi',
+        },
+        {
+          word: '赤信号',
+          segments: [{ text: '赤信号', reading: 'あかしんごう' }],
+          reading: 'あかしんごう',
+          meaning: 'Lampu merah',
+        },
+      ],
+    },
+    {
+      id: 'bkb16-03',
+      character: '青',
+      meaning: 'Biru / Hijau (lampu/alam)',
+      onyomi: ['セイ', 'ショウ'],
+      kunyomi: ['あお', 'あお・い'],
+      strokeCount: 8,
+      compounds: [
+        {
+          word: '青い',
+          segments: [
+            { text: '青', reading: 'あお' },
+            { text: 'い' },
+          ],
+          reading: 'あおい',
+          meaning: 'Biru',
+        },
+        {
+          word: '青空',
+          segments: [{ text: '青空', reading: 'あおぞら' }],
+          reading: 'あおぞら',
+          meaning: 'Langit biru',
+        },
+        {
+          word: '青信号',
+          segments: [{ text: '青信号', reading: 'あおしんごう' }],
+          reading: 'あおしんごう',
+          meaning: 'Lampu hijau (lalu lintas)',
+        },
+      ],
+    },
+    {
+      id: 'bkb16-04',
+      character: '色',
+      meaning: 'Warna',
+      onyomi: ['ショク', 'シキ'],
+      kunyomi: ['いろ'],
+      strokeCount: 6,
+      compounds: [
+        {
+          word: '色',
+          segments: [{ text: '色', reading: 'いろ' }],
+          reading: 'いろ',
+          meaning: 'Warna',
+        },
+        {
+          word: '色々',
+          segments: [{ text: '色々', reading: 'いろいろ' }],
+          reading: 'いろいろ',
+          meaning: 'Bermacam-macam',
+        },
+        {
+          word: '景色',
+          segments: [{ text: '景色', reading: 'けしき' }],
+          reading: 'けしき',
+          meaning: 'Pemandangan',
+        },
+      ],
+    },
+    {
+      id: 'bkb16-05',
+      character: '体',
+      meaning: 'Tubuh / Badan',
+      onyomi: ['タイ'],
+      kunyomi: ['からだ'],
+      strokeCount: 7,
+      compounds: [
+        {
+          word: '体',
+          segments: [{ text: '体', reading: 'からだ' }],
+          reading: 'からだ',
+          meaning: 'Tubuh / Badan',
+        },
+        {
+          word: '体温',
+          segments: [{ text: '体温', reading: 'たいおん' }],
+          reading: 'たいおん',
+          meaning: 'Suhu tubuh',
+        },
+        {
+          word: '体験',
+          segments: [{ text: '体験', reading: 'たいけん' }],
+          reading: 'たいけん',
+          meaning: 'Pengalaman langsung',
+        },
+      ],
+    },
+    {
+      id: 'bkb16-06',
+      character: '頭',
+      meaning: 'Kepala',
+      onyomi: ['トウ', 'ズ'],
+      kunyomi: ['あたま'],
+      strokeCount: 16,
+      compounds: [
+        {
+          word: '頭',
+          segments: [{ text: '頭', reading: 'あたま' }],
+          reading: 'あたま',
+          meaning: 'Kepala',
+        },
+        {
+          word: '頭痛',
+          segments: [{ text: '頭痛', reading: 'ずつう' }],
+          reading: 'ずつう',
+          meaning: 'Sakit kepala',
+        },
+        {
+          word: '先頭',
+          segments: [{ text: '先頭', reading: 'せんとう' }],
+          reading: 'せんとう',
+          meaning: 'Barisan terdepan',
+        },
+      ],
+    },
+    {
+      id: 'bkb16-07',
+      character: '顔',
+      meaning: 'Wajah / Muka',
+      onyomi: ['ガン'],
+      kunyomi: ['かお'],
+      strokeCount: 18,
+      compounds: [
+        {
+          word: '顔',
+          segments: [{ text: '顔', reading: 'かお' }],
+          reading: 'かお',
+          meaning: 'Wajah',
+        },
+        {
+          word: '笑顔',
+          segments: [{ text: '笑顔', reading: 'えがお' }],
+          reading: 'えがお',
+          meaning: 'Wajah tersenyum',
+        },
+        {
+          word: '顔色',
+          segments: [{ text: '顔色', reading: 'かおいろ' }],
+          reading: 'かおいろ',
+          meaning: 'Rona / Ekspresi wajah',
+        },
+      ],
+    },
+    {
+      id: 'bkb16-08',
+      character: '声',
+      meaning: 'Suara',
+      onyomi: ['セイ'],
+      kunyomi: ['こえ'],
+      strokeCount: 7,
+      compounds: [
+        {
+          word: '声',
+          segments: [{ text: '声', reading: 'こえ' }],
+          reading: 'こえ',
+          meaning: 'Suara (manusia/hewan)',
+        },
+        {
+          word: '大声',
+          segments: [{ text: '大声', reading: 'おおごえ' }],
+          reading: 'おおごえ',
+          meaning: 'Suara keras / Lantang',
+        },
+        {
+          word: '音声',
+          segments: [{ text: '音声', reading: 'おんせい' }],
+          reading: 'おんせい',
+          meaning: 'Audio / Suara',
+        },
+      ],
+    },
+    {
+      id: 'bkb16-09',
+      character: '心',
+      meaning: 'Hati / Perasaan',
+      onyomi: ['シン'],
+      kunyomi: ['こころ'],
+      strokeCount: 4,
+      compounds: [
+        {
+          word: '心',
+          segments: [{ text: '心', reading: 'こころ' }],
+          reading: 'こころ',
+          meaning: 'Hati / Jiwa',
+        },
+        {
+          word: '安心',
+          segments: [{ text: '安心', reading: 'あんしん' }],
+          reading: 'あんしん',
+          meaning: 'Tenang / Lega',
+        },
+        {
+          word: '心配',
+          segments: [{ text: '心配', reading: 'しんぱい' }],
+          reading: 'しんぱい',
+          meaning: 'Khawatir / Cemas',
+        },
+      ],
+    },
+    {
+      id: 'bkb16-10',
+      character: '首',
+      meaning: 'Leher',
+      onyomi: ['シュ'],
+      kunyomi: ['くび'],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '首',
+          segments: [{ text: '首', reading: 'くび' }],
+          reading: 'くび',
+          meaning: 'Leher',
+        },
+        {
+          word: '首都',
+          segments: [{ text: '首都', reading: 'しゅと' }],
+          reading: 'しゅと',
+          meaning: 'Ibu kota',
+        },
+        {
+          word: '手首',
+          segments: [{ text: '手首', reading: 'てくび' }],
+          reading: 'てくび',
+          meaning: 'Pergelangan tangan',
+        },
+      ],
+    },
+  ],
+};

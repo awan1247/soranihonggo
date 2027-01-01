@@ -1,0 +1,298 @@
+import type { KanjiChapter } from '../../types';
+
+export const kanjiVol1Bab04: KanjiChapter = {
+  volume: 'merah',
+  chapter: 4,
+  title: 'Arah, Ukuran & Konsep Dasar',
+  entries: [
+    {
+      id: 'bkb4-01',
+      character: '上',
+      meaning: 'Atas / Naik',
+      onyomi: ['ジョウ'],
+      kunyomi: ['うえ', 'あ・がる', 'あ・げる'],
+      strokeCount: 3,
+      compounds: [
+        {
+          word: '上',
+          segments: [{ text: '上', reading: 'うえ' }],
+          reading: 'うえ',
+          meaning: 'Atas / Di atas',
+        },
+        {
+          word: '上手',
+          segments: [{ text: '上手', reading: 'じょうず' }],
+          reading: 'じょうず',
+          meaning: 'Pandai / Mahir',
+        },
+        {
+          word: '上がる',
+          segments: [
+            { text: '上', reading: 'あ' },
+            { text: 'がる' },
+          ],
+          reading: 'あがる',
+          meaning: 'Naik / Meningkat',
+        },
+      ],
+    },
+    {
+      id: 'bkb4-02',
+      character: '下',
+      meaning: 'Bawah / Turun',
+      onyomi: ['カ', 'ゲ'],
+      kunyomi: ['した', 'さ・がる', 'くだ・さる'],
+      strokeCount: 3,
+      compounds: [
+        {
+          word: '下',
+          segments: [{ text: '下', reading: 'した' }],
+          reading: 'した',
+          meaning: 'Bawah / Di bawah',
+        },
+        {
+          word: '下手',
+          segments: [{ text: '下手', reading: 'へた' }],
+          reading: 'へた',
+          meaning: 'Kurang pandai / Tidak mahir',
+        },
+        {
+          word: '地下鉄',
+          segments: [{ text: '地下鉄', reading: 'ちかてつ' }],
+          reading: 'ちかてつ',
+          meaning: 'Kereta bawah tanah',
+        },
+      ],
+    },
+    {
+      id: 'bkb4-03',
+      character: '中',
+      meaning: 'Tengah / Dalam',
+      onyomi: ['チュウ', 'ジュウ'],
+      kunyomi: ['なか'],
+      strokeCount: 4,
+      compounds: [
+        {
+          word: '中',
+          segments: [{ text: '中', reading: 'なか' }],
+          reading: 'なか',
+          meaning: 'Dalam / Di dalam',
+        },
+        {
+          word: '中国',
+          segments: [{ text: '中国', reading: 'ちゅうごく' }],
+          reading: 'ちゅうごく',
+          meaning: 'Tiongkok / China',
+        },
+        {
+          word: '中学校',
+          segments: [{ text: '中学校', reading: 'ちゅうがっこう' }],
+          reading: 'ちゅうがっこう',
+          meaning: 'SMP (Sekolah Menengah Pertama)',
+        },
+      ],
+    },
+    {
+      id: 'bkb4-04',
+      character: '大',
+      meaning: 'Besar',
+      onyomi: ['ダイ', 'タイ'],
+      kunyomi: ['おお', 'おお・きい'],
+      strokeCount: 3,
+      compounds: [
+        {
+          word: '大きい',
+          segments: [
+            { text: '大', reading: 'おお' },
+            { text: 'きい' },
+          ],
+          reading: 'おおきい',
+          meaning: 'Besar',
+        },
+        {
+          word: '大学',
+          segments: [{ text: '大学', reading: 'だいがく' }],
+          reading: 'だいがく',
+          meaning: 'Universitas',
+        },
+        {
+          word: '大人',
+          segments: [{ text: '大人', reading: 'おとな' }],
+          reading: 'おとな',
+          meaning: 'Orang dewasa',
+        },
+      ],
+    },
+    {
+      id: 'bkb4-05',
+      character: '小',
+      meaning: 'Kecil',
+      onyomi: ['ショウ'],
+      kunyomi: ['ちい・さい', 'こ', 'お'],
+      strokeCount: 3,
+      compounds: [
+        {
+          word: '小さい',
+          segments: [
+            { text: '小', reading: 'ちい' },
+            { text: 'さい' },
+          ],
+          reading: 'ちいさい',
+          meaning: 'Kecil',
+        },
+        {
+          word: '小学校',
+          segments: [{ text: '小学校', reading: 'しょうがっこう' }],
+          reading: 'しょうがっこう',
+          meaning: 'SD (Sekolah Dasar)',
+        },
+        {
+          word: '小川',
+          segments: [{ text: '小川', reading: 'おがわ' }],
+          reading: 'おがわ',
+          meaning: 'Sungai kecil / Anak sungai',
+        },
+      ],
+    },
+    {
+      id: 'bkb4-06',
+      character: '本',
+      meaning: 'Buku / Asal / Batang',
+      onyomi: ['ホン'],
+      kunyomi: ['もと'],
+      strokeCount: 5,
+      compounds: [
+        {
+          word: '本',
+          segments: [{ text: '本', reading: 'ほん' }],
+          reading: 'ほん',
+          meaning: 'Buku',
+        },
+        {
+          word: '日本',
+          segments: [{ text: '日本', reading: 'にほん' }],
+          reading: 'にほん',
+          meaning: 'Jepang',
+        },
+        {
+          word: '本屋',
+          segments: [{ text: '本屋', reading: 'ほんや' }],
+          reading: 'ほんや',
+          meaning: 'Toko buku',
+        },
+      ],
+    },
+    {
+      id: 'bkb4-07',
+      character: '力',
+      meaning: 'Tenaga / Kekuatan',
+      onyomi: ['リョク', 'リキ'],
+      kunyomi: ['ちから'],
+      strokeCount: 2,
+      compounds: [
+        {
+          word: '力',
+          segments: [{ text: '力', reading: 'ちから' }],
+          reading: 'ちから',
+          meaning: 'Tenaga / Kekuatan',
+        },
+        {
+          word: '努力',
+          segments: [{ text: '努力', reading: 'どりょく' }],
+          reading: 'どりょく',
+          meaning: 'Usaha keras',
+        },
+        {
+          word: '体力',
+          segments: [{ text: '体力', reading: 'たいりょく' }],
+          reading: 'たいりょく',
+          meaning: 'Stamina / Daya tahan tubuh',
+        },
+      ],
+    },
+    {
+      id: 'bkb4-08',
+      character: '何',
+      meaning: 'Apa',
+      onyomi: ['カ'],
+      kunyomi: ['なに', 'なん'],
+      strokeCount: 7,
+      compounds: [
+        {
+          word: '何',
+          segments: [{ text: '何', reading: 'なに' }],
+          reading: 'なに',
+          meaning: 'Apa',
+        },
+        {
+          word: '何時',
+          segments: [{ text: '何時', reading: 'なんじ' }],
+          reading: 'なんじ',
+          meaning: 'Jam berapa',
+        },
+        {
+          word: '何人',
+          segments: [{ text: '何人', reading: 'なんにん' }],
+          reading: 'なんにん',
+          meaning: 'Berapa orang',
+        },
+      ],
+    },
+    {
+      id: 'bkb4-09',
+      character: '右',
+      meaning: 'Kanan',
+      onyomi: ['ウ', 'ユウ'],
+      kunyomi: ['みぎ'],
+      strokeCount: 5,
+      compounds: [
+        {
+          word: '右',
+          segments: [{ text: '右', reading: 'みぎ' }],
+          reading: 'みぎ',
+          meaning: 'Kanan',
+        },
+        {
+          word: '右手',
+          segments: [{ text: '右手', reading: 'みぎて' }],
+          reading: 'みぎて',
+          meaning: 'Tangan kanan',
+        },
+        {
+          word: '右側',
+          segments: [{ text: '右側', reading: 'みぎがわ' }],
+          reading: 'みぎがわ',
+          meaning: 'Sisi kanan',
+        },
+      ],
+    },
+    {
+      id: 'bkb4-10',
+      character: '左',
+      meaning: 'Kiri',
+      onyomi: ['サ'],
+      kunyomi: ['ひだり'],
+      strokeCount: 5,
+      compounds: [
+        {
+          word: '左',
+          segments: [{ text: '左', reading: 'ひだり' }],
+          reading: 'ひだり',
+          meaning: 'Kiri',
+        },
+        {
+          word: '左手',
+          segments: [{ text: '左手', reading: 'ひだりて' }],
+          reading: 'ひだりて',
+          meaning: 'Tangan kiri',
+        },
+        {
+          word: '左右',
+          segments: [{ text: '左右', reading: 'さゆう' }],
+          reading: 'さゆう',
+          meaning: 'Kiri dan kanan',
+        },
+      ],
+    },
+  ],
+};

@@ -1,0 +1,301 @@
+import type { KanjiChapter } from '../../types';
+
+export const kanjiVol2Bab25: KanjiChapter = {
+  volume: 'hijau',
+  chapter: 25,
+  title: 'Sains, Teknologi & Informasi',
+  entries: [
+    {
+      id: 'bkb2-25-01',
+      character: '科',
+      meaning: 'Ilmu / Jurusan / Bagian',
+      onyomi: ['カ'],
+      kunyomi: [],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '科学',
+          segments: [{ text: '科学', reading: 'かがく' }],
+          reading: 'かがく',
+          meaning: 'Ilmu pengetahuan / Sains',
+        },
+        {
+          word: '教科書',
+          segments: [{ text: '教科書', reading: 'きょうかしょ' }],
+          reading: 'きょうかしょ',
+          meaning: 'Buku pelajaran',
+        },
+        {
+          word: '内科',
+          segments: [{ text: '内科', reading: 'ないか' }],
+          reading: 'ないか',
+          meaning: 'Penyakit dalam (klinik)',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-25-02',
+      character: '技',
+      meaning: 'Teknik / Keterampilan',
+      onyomi: ['ギ'],
+      kunyomi: ['わざ'],
+      strokeCount: 7,
+      compounds: [
+        {
+          word: '技術',
+          segments: [{ text: '技術', reading: 'ぎじゅつ' }],
+          reading: 'ぎじゅつ',
+          meaning: 'Teknologi / Teknik',
+        },
+        {
+          word: '競技',
+          segments: [{ text: '競技', reading: 'きょうぎ' }],
+          reading: 'きょうぎ',
+          meaning: 'Kompetisi / Cabang olahraga',
+        },
+        {
+          word: '特技',
+          segments: [{ text: '特技', reading: 'とくぎ' }],
+          reading: 'とくぎ',
+          meaning: 'Keahlian khusus',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-25-03',
+      character: '術',
+      meaning: 'Seni / Metode / Teknik',
+      onyomi: ['ジュツ'],
+      kunyomi: [],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '技術',
+          segments: [{ text: '技術', reading: 'ぎじゅつ' }],
+          reading: 'ぎじゅつ',
+          meaning: 'Teknologi',
+        },
+        {
+          word: '美術',
+          segments: [{ text: '美術', reading: 'びじゅつ' }],
+          reading: 'びじゅつ',
+          meaning: 'Seni rupa',
+        },
+        {
+          word: '手術',
+          segments: [{ text: '手術', reading: 'しゅじゅつ' }],
+          reading: 'しゅじゅつ',
+          meaning: 'Operasi medis',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-25-04',
+      character: '発',
+      meaning: 'Berangkat / Mengirim / Muncul',
+      onyomi: ['ハツ', 'ホツ'],
+      kunyomi: [],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '出発',
+          segments: [{ text: '出発', reading: 'しゅっぱつ' }],
+          reading: 'しゅっぱつ',
+          meaning: 'Keberangkatan',
+        },
+        {
+          word: '発明',
+          segments: [{ text: '発明', reading: 'はつめい' }],
+          reading: 'はつめい',
+          meaning: 'Penemuan',
+        },
+        {
+          word: '発音',
+          segments: [{ text: '発音', reading: 'はつおん' }],
+          reading: 'はつおん',
+          meaning: 'Pelafalan',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-25-05',
+      character: '進',
+      meaning: 'Maju / Berkembang',
+      onyomi: ['シン'],
+      kunyomi: ['すす・む', 'すす・める'],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '進む',
+          segments: [
+            { text: '進', reading: 'すす' },
+            { text: 'む' },
+          ],
+          reading: 'すすむ',
+          meaning: 'Maju / Berlanjut',
+        },
+        {
+          word: '進歩',
+          segments: [{ text: '進歩', reading: 'しんぽ' }],
+          reading: 'しんぽ',
+          meaning: 'Kemajuan',
+        },
+        {
+          word: '進学',
+          segments: [{ text: '進学', reading: 'しんがく' }],
+          reading: 'しんがく',
+          meaning: 'Melanjutkan sekolah',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-25-06',
+      character: '変',
+      meaning: 'Berubah / Aneh',
+      onyomi: ['ヘン'],
+      kunyomi: ['か・わる', 'か・える'],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '変わる',
+          segments: [
+            { text: '変', reading: 'か' },
+            { text: 'わる' },
+          ],
+          reading: 'かわる',
+          meaning: 'Berubah',
+        },
+        {
+          word: '変な',
+          segments: [
+            { text: '変', reading: 'へん' },
+            { text: 'な' },
+          ],
+          reading: 'へんな',
+          meaning: 'Aneh',
+        },
+        {
+          word: '大変',
+          segments: [{ text: '大変', reading: 'たいへん' }],
+          reading: 'たいへん',
+          meaning: 'Sangat / Berat / Sulit',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-25-07',
+      character: '化',
+      meaning: 'Berubah / Menjadi',
+      onyomi: ['カ', 'ケ'],
+      kunyomi: ['ば・ける'],
+      strokeCount: 4,
+      compounds: [
+        {
+          word: '変化',
+          segments: [{ text: '変化', reading: 'へんか' }],
+          reading: 'へんか',
+          meaning: 'Perubahan',
+        },
+        {
+          word: '文化',
+          segments: [{ text: '文化', reading: 'ぶんか' }],
+          reading: 'ぶんか',
+          meaning: 'Budaya',
+        },
+        {
+          word: '化粧',
+          segments: [{ text: '化粧', reading: 'けしょう' }],
+          reading: 'けしょう',
+          meaning: 'Riasan / Make up',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-25-08',
+      character: '情',
+      meaning: 'Perasaan / Informasi',
+      onyomi: ['ジョウ'],
+      kunyomi: ['なさ・け'],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '情報',
+          segments: [{ text: '情報', reading: 'じょうほう' }],
+          reading: 'じょうほう',
+          meaning: 'Informasi',
+        },
+        {
+          word: '事情',
+          segments: [{ text: '事情', reading: 'じじょう' }],
+          reading: 'じじょう',
+          meaning: 'Keadaan / Alasan',
+        },
+        {
+          word: '表情',
+          segments: [{ text: '表情', reading: 'ひょうじょう' }],
+          reading: 'ひょうじょう',
+          meaning: 'Ekspresi wajah',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-25-09',
+      character: '報',
+      meaning: 'Laporan / Berita',
+      onyomi: ['ホウ'],
+      kunyomi: ['むく・いる'],
+      strokeCount: 12,
+      compounds: [
+        {
+          word: '報告',
+          segments: [{ text: '報告', reading: 'ほうこく' }],
+          reading: 'ほうこく',
+          meaning: 'Laporan',
+        },
+        {
+          word: '予報',
+          segments: [{ text: '予報', reading: 'よほう' }],
+          reading: 'よほう',
+          meaning: 'Prakiraan',
+        },
+        {
+          word: '報道',
+          segments: [{ text: '報道', reading: 'ほうどう' }],
+          reading: 'ほうどう',
+          meaning: 'Pemberitaan / Liputan',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-25-10',
+      character: '信',
+      meaning: 'Percaya / Pesan / Sinyal',
+      onyomi: ['シン'],
+      kunyomi: [],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '信号',
+          segments: [{ text: '信号', reading: 'しんごう' }],
+          reading: 'しんごう',
+          meaning: 'Lampu lalu lintas / Sinyal',
+        },
+        {
+          word: '自信',
+          segments: [{ text: '自信', reading: 'じしん' }],
+          reading: 'じしん',
+          meaning: 'Percaya diri',
+        },
+        {
+          word: '信じる',
+          segments: [
+            { text: '信', reading: 'しん' },
+            { text: 'じる' },
+          ],
+          reading: 'しんじる',
+          meaning: 'Mempercayai',
+        },
+      ],
+    },
+  ],
+};

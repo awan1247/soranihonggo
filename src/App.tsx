@@ -1,0 +1,539 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  BookOpen,
+  BookOpenText,
+  Eye,
+  EyeOff,
+  FileText,
+  Headphones,
+  Layers,
+  MessageSquare,
+  Search,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import { BunpouView } from './components/BunpouView';
+import { ChoukaiView } from './components/ChoukaiView';
+import { DokkaiView } from './components/DokkaiView';
+import { HomeView } from './components/HomeView';
+import { KaiwaView } from './components/KaiwaView';
+import { KamusView } from './components/KamusView';
+import { KanaView } from './components/KanaView';
+import { KanjiView } from './components/KanjiView';
+import { KotobaView } from './components/KotobaView';
+import { MinnaHubView } from './components/MinnaHubView';
+import { PartikelView } from './components/PartikelView';
+import { SakubunView } from './components/SakubunView';
+import { SkyAtmosphere } from './components/SkyAtmosphere';
+import { MINNA_CHAPTER_LIST } from './data/minna';
+import type { KanjiVolume, TabId } from './types';
+import { useJapaneseSpeech } from './utils/speech';
+
+const STORAGE_MASTERED_KEY = 'soranihongo_mastered_v3';
+const STORAGE_FURIGANA_KEY = 'soranihongo_show_furigana_v3';
+
+const MINNA_TABS = new Set<TabId>([
+  'minna',
+  'kotoba',
+  'bunpou',
+  'kaiwa',
+  'choukai',
+  'dokkai',
+]);
+
+const MINNA_STUDY_TABS = new Set<TabId>([
+  'kotoba',
+  'bunpou',
+  'kaiwa',
+  'choukai',
+  'dokkai',
+]);
+
+const MINNA_BOTTOM_NAV_ITEMS: {
+  id: TabId;
+  label: string;
+  icon: typeof Layers;
+}[] = [
+  { id: 'kotoba', label: 'Kotoba', icon: Layers },
+  { id: 'bunpou', label: 'Bunpou', icon: BookOpenText },
+  { id: 'kaiwa', label: 'Kaiwa', icon: MessageSquare },
+  { id: 'choukai', label: 'Choukai', icon: Headphones },
+  { id: 'dokkai', label: 'Dokkai', icon: FileText },
+];
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<TabId>('home');
+  const [selectedMinnaChapter, setSelectedMinnaChapter] = useState<number>(1);
+  const [selectedMinnaChapters, setSelectedMinnaChapters] = useState<number[]>([1]);
+  const [minnaShuffleEnabled, setMinnaShuffleEnabled] = useState(false);
+  const [minnaShuffleSeed, setMinnaShuffleSeed] = useState(1);
+  const [pendingKotobaQuiz, setPendingKotobaQuiz] = useState(false);
+  const [kanjiVolume, setKanjiVolume] = useState<KanjiVolume>('merah');
+
+  const [showFurigana, setShowFurigana] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_FURIGANA_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [masteredIds, setMasteredIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_MASTERED_KEY);
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [hideVoiceNotice, setHideVoiceNotice] = useState(false);
+
+  const speech = useJapaneseSpeech();
+
+  const availableMinnaNums = useMemo(
+    () => MINNA_CHAPTER_LIST.filter((c) => c.available).map((c) => c.chapter),
+    []
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_MASTERED_KEY, JSON.stringify(masteredIds));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [masteredIds]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_FURIGANA_KEY, String(showFurigana));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [showFurigana]);
+
+  const handleToggleMastered = (id: string) => {
+    setMasteredIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleToggleFurigana = () => {
+    setShowFurigana((prev) => !prev);
+  };
+
+  const handleTabChange = (tab: TabId) => {
+    speech.stop();
+    setPendingKotobaQuiz(false);
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenKanjiVolume = (volume: KanjiVolume) => {
+    speech.stop();
+    setKanjiVolume(volume);
+    setActiveTab('kanji');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenMinnaChapter = (chapter: number, tab: TabId = 'kotoba') => {
+    speech.stop();
+    setSelectedMinnaChapter(chapter);
+    setSelectedMinnaChapters([chapter]);
+    setPendingKotobaQuiz(false);
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToggleMultiChapter = (chapter: number) => {
+    setSelectedMinnaChapters((prev) => {
+      const next = prev.includes(chapter)
+        ? prev.filter((item) => item !== chapter)
+        : [...prev, chapter].sort((a, b) => a - b);
+      if (next.length > 0) {
+        setSelectedMinnaChapter(next[0]);
+      }
+      return next;
+    });
+  };
+
+  const handleSelectAllMinnaChapters = () => {
+    setSelectedMinnaChapters(availableMinnaNums);
+    if (availableMinnaNums.length > 0) {
+      setSelectedMinnaChapter(availableMinnaNums[0]);
+    }
+  };
+
+  const handleResetMinnaChapters = () => {
+    setSelectedMinnaChapters([]);
+  };
+
+  const handleToggleMinnaShuffle = () => {
+    setMinnaShuffleEnabled((prev) => {
+      const next = !prev;
+      if (next) setMinnaShuffleSeed((s) => s + 1);
+      return next;
+    });
+  };
+
+  const handleReshuffleMinna = () => {
+    setMinnaShuffleSeed((s) => s + 1);
+  };
+
+  const handleLaunchMultiKotoba = (mode: 'flashcard' | 'quiz') => {
+    if (selectedMinnaChapters.length === 0) return;
+    speech.stop();
+    setPendingKotobaQuiz(mode === 'quiz');
+    setActiveTab('kotoba');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSpeak = (
+    text: string,
+    id: string,
+    rate?: number,
+    pitch?: number
+  ) => {
+    speech.speak(text, { id, rate, pitch });
+  };
+
+  const isHome = activeTab === 'home';
+  const isMinnaSection = MINNA_TABS.has(activeTab);
+  const isMinnaStudyView = MINNA_STUDY_TABS.has(activeTab);
+
+  return (
+    <div
+      className={`relative min-h-screen text-[#0F2942] transition-colors duration-300 ${
+        isHome ? 'sky-home-bg' : 'bg-[#F4F9FD]'
+      }`}
+    >
+      {/* Animated clouds, wind streaks & sakura/leaves ONLY on Beranda */}
+      {isHome && <SkyAtmosphere />}
+
+      {/* Compact single-row Top Header */}
+      <header
+        className={`relative z-20 border-b ${
+          isHome
+            ? 'border-white/70 bg-white/55 backdrop-blur-md'
+            : 'border-[#DCECF8] bg-white'
+        }`}
+      >
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            {isHome ? (
+              <button
+                type="button"
+                onClick={() => handleTabChange('home')}
+                className="shrink-0 whitespace-nowrap text-lg font-bold tracking-tight text-[#0F2942] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7]"
+              >
+                Sora<span className="text-[#0284C7]">Nihongo</span>
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleTabChange('home')}
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#CFE5F7] bg-[#F4F9FD] px-3 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Kembali ke Beranda</span>
+                  <span className="sm:hidden">Beranda</span>
+                </button>
+
+                {isMinnaStudyView && (
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('minna')}
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#CFE5F7] bg-white px-2.5 text-xs font-semibold text-[#294B6A] transition-colors hover:bg-[#EAF4FC] hover:text-[#0369A1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7]"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">Daftar Bab</span>
+                    <span className="sm:hidden">Bab</span>
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {!isHome && (
+              <span className="hidden whitespace-nowrap text-sm font-bold tracking-tight text-[#0F2942] md:inline mr-2">
+                Sora<span className="text-[#0284C7]">Nihongo</span>
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => handleTabChange('kamus')}
+              aria-label="Buka Kamus Offline"
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-[#0284C7] ${
+                activeTab === 'kamus'
+                  ? 'bg-[#0284C7] text-white'
+                  : 'border border-[#CFE5F7] bg-white/80 text-[#0369A1] hover:bg-[#EAF4FC]'
+              }`}
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleFurigana}
+              aria-label={
+                showFurigana ? 'Sembunyikan Hiragana' : 'Tampilkan Hiragana'
+              }
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#0284C7] sm:px-3 ${
+                showFurigana
+                  ? 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8]'
+                  : 'border border-[#CFE5F7] bg-white text-[#4F6E8C] hover:bg-[#F4F9FD]'
+              }`}
+            >
+              {showFurigana ? (
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">
+                {showFurigana ? 'Hiragana: Tampil' : 'Hiragana: Sembunyi'}
+              </span>
+              <span className="sm:hidden">Kana</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main
+        className={`relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8 ${
+          isMinnaSection ? 'pb-28' : 'pb-12'
+        }`}
+      >
+        {(!speech.supported || speech.errorMsg) && !hideVoiceNotice && (
+          <div
+            role="status"
+            className="mb-5 flex items-start justify-between gap-3 rounded-2xl border border-[#CFE5F7] bg-[#EAF4FC] px-4 py-3 text-xs text-[#0F2942]"
+          >
+            <div className="flex items-start gap-2.5">
+              <VolumeX
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]"
+                aria-hidden="true"
+              />
+              <p className="leading-relaxed">
+                {speech.errorMsg ??
+                  'Browser Anda belum mendukung Web Speech API. Coba gunakan Chrome, Safari, atau Edge terbaru untuk memutar audio bahasa Jepang.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                speech.clearError();
+                setHideVoiceNotice(true);
+              }}
+              aria-label="Tutup pemberitahuan"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#4F6E8C] hover:bg-white"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {activeTab === 'home' && (
+          <HomeView
+            onSelectMenu={handleTabChange}
+            onOpenKanjiVolume={handleOpenKanjiVolume}
+            masteredKotobaCount={masteredIds.length}
+            selectedChapter={selectedMinnaChapter}
+          />
+        )}
+
+        {activeTab === 'minna' && (
+          <MinnaHubView
+            selectedChapter={selectedMinnaChapter}
+            selectedChapters={selectedMinnaChapters}
+            onToggleMultiChapter={handleToggleMultiChapter}
+            onSelectAllChapters={handleSelectAllMinnaChapters}
+            onResetChapters={handleResetMinnaChapters}
+            shuffleEnabled={minnaShuffleEnabled}
+            onToggleShuffle={handleToggleMinnaShuffle}
+            onReshuffle={handleReshuffleMinna}
+            onOpenChapter={handleOpenMinnaChapter}
+            onLaunchMultiKotoba={handleLaunchMultiKotoba}
+            masteredIds={masteredIds}
+          />
+        )}
+
+        {activeTab === 'kana' && (
+          <KanaView
+            activeAudioId={speech.activeId}
+            onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
+          />
+        )}
+
+        {activeTab === 'kotoba' && (
+          <KotobaView
+            selectedChapter={selectedMinnaChapter}
+            onSelectChapter={setSelectedMinnaChapter}
+            selectedChapters={selectedMinnaChapters}
+            onToggleMultiChapter={handleToggleMultiChapter}
+            onSelectAllChapters={handleSelectAllMinnaChapters}
+            onResetChapters={handleResetMinnaChapters}
+            shuffleEnabled={minnaShuffleEnabled}
+            shuffleSeed={minnaShuffleSeed}
+            onToggleShuffle={handleToggleMinnaShuffle}
+            onReshuffle={handleReshuffleMinna}
+            initialQuizMode={pendingKotobaQuiz}
+            onConsumeInitialQuizMode={() => setPendingKotobaQuiz(false)}
+            showFurigana={showFurigana}
+            onToggleFurigana={handleToggleFurigana}
+            activeAudioId={speech.activeId}
+            onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
+            onStopAudio={speech.stop}
+            masteredIds={masteredIds}
+            onToggleMastered={handleToggleMastered}
+          />
+        )}
+
+        {activeTab === 'bunpou' && (
+          <BunpouView
+            selectedChapter={selectedMinnaChapter}
+            onSelectChapter={setSelectedMinnaChapter}
+            showFurigana={showFurigana}
+            onToggleFurigana={handleToggleFurigana}
+            activeAudioId={speech.activeId}
+            onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
+            onStopAudio={speech.stop}
+          />
+        )}
+
+        {activeTab === 'kanji' && (
+          <KanjiView
+            volume={kanjiVolume}
+            onVolumeChange={setKanjiVolume}
+            showFurigana={showFurigana}
+            onToggleFurigana={handleToggleFurigana}
+            activeAudioId={speech.activeId}
+            onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
+            onStopAudio={speech.stop}
+          />
+        )}
+
+        {activeTab === 'partikel' && (
+          <PartikelView
+            showFurigana={showFurigana}
+            onToggleFurigana={handleToggleFurigana}
+            activeAudioId={speech.activeId}
+            onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
+            onStopAudio={speech.stop}
+          />
+        )}
+
+        {activeTab === 'kamus' && (
+          <KamusView
+            showFurigana={showFurigana}
+            activeAudioId={speech.activeId}
+            onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
+            onStopAudio={speech.stop}
+          />
+        )}
+
+        {activeTab === 'kaiwa' && (
+          <KaiwaView
+            selectedChapter={selectedMinnaChapter}
+            onSelectChapter={setSelectedMinnaChapter}
+            showFurigana={showFurigana}
+            onToggleFurigana={handleToggleFurigana}
+            activeAudioId={speech.activeId}
+            onSpeak={handleSpeak}
+            onSpeakSequence={speech.speakSequence}
+            onStopAudio={speech.stop}
+          />
+        )}
+
+        {activeTab === 'choukai' && (
+          <ChoukaiView
+            selectedChapter={selectedMinnaChapter}
+            onSelectChapter={setSelectedMinnaChapter}
+            showFurigana={showFurigana}
+            onToggleFurigana={handleToggleFurigana}
+            activeAudioId={speech.activeId}
+            onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
+            onStopAudio={speech.stop}
+          />
+        )}
+
+        {activeTab === 'dokkai' && (
+          <DokkaiView
+            selectedChapter={selectedMinnaChapter}
+            onSelectChapter={setSelectedMinnaChapter}
+            showFurigana={showFurigana}
+            onToggleFurigana={handleToggleFurigana}
+            activeAudioId={speech.activeId}
+            onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
+            onStopAudio={speech.stop}
+          />
+        )}
+
+        {activeTab === 'sakubun' && (
+          <SakubunView
+            selectedChapter={selectedMinnaChapter}
+            onSelectChapter={setSelectedMinnaChapter}
+            activeAudioId={speech.activeId}
+            onSpeak={(text, id, rate) => handleSpeak(text, id, rate)}
+            onStopAudio={speech.stop}
+          />
+        )}
+      </main>
+
+      {/* Dedicated Bottom Navigation Bar ONLY inside Minna no Nihongo */}
+      {isMinnaSection && (
+        <nav
+          aria-label="Navigasi materi Minna no Nihongo"
+          className="pb-safe fixed bottom-0 left-0 right-0 z-40 border-t border-[#DCECF8] bg-white/95 backdrop-blur-md"
+        >
+          <div className="mx-auto grid h-16 max-w-6xl grid-cols-5 items-center px-1 sm:px-4">
+            {MINNA_BOTTOM_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleTabChange(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex h-full min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#0284C7] ${
+                    active
+                      ? 'text-[#0284C7]'
+                      : 'text-[#4F6E8C] hover:text-[#0F2942]'
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
+                      active ? 'bg-[#E5F1FA]' : ''
+                    }`}
+                  >
+                    <Icon
+                      className="h-5 w-5"
+                      strokeWidth={active ? 2.4 : 1.9}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span
+                    className={`whitespace-nowrap text-[11px] leading-none tracking-tight ${
+                      active ? 'font-bold' : 'font-medium'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </div>
+  );
+}

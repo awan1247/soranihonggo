@@ -1,0 +1,298 @@
+import type { KanjiChapter } from '../../types';
+
+export const kanjiVol1Bab03: KanjiChapter = {
+  volume: 'merah',
+  chapter: 3,
+  title: 'Unsur Alam, Hari & Waktu',
+  entries: [
+    {
+      id: 'bkb3-01',
+      character: '火',
+      meaning: 'Api',
+      onyomi: ['カ'],
+      kunyomi: ['ひ', 'ほ'],
+      strokeCount: 4,
+      compounds: [
+        {
+          word: '火曜日',
+          segments: [{ text: '火曜日', reading: 'かようび' }],
+          reading: 'かようび',
+          meaning: 'Hari Selasa',
+        },
+        {
+          word: '火事',
+          segments: [{ text: '火事', reading: 'かじ' }],
+          reading: 'かじ',
+          meaning: 'Kebakaran',
+        },
+        {
+          word: '火山',
+          segments: [{ text: '火山', reading: 'かざん' }],
+          reading: 'かざん',
+          meaning: 'Gunung berapi',
+        },
+      ],
+    },
+    {
+      id: 'bkb3-02',
+      character: '水',
+      meaning: 'Air',
+      onyomi: ['スイ'],
+      kunyomi: ['みず'],
+      strokeCount: 4,
+      compounds: [
+        {
+          word: '水曜日',
+          segments: [{ text: '水曜日', reading: 'すいようび' }],
+          reading: 'すいようび',
+          meaning: 'Hari Rabu',
+        },
+        {
+          word: '水',
+          segments: [{ text: '水', reading: 'みず' }],
+          reading: 'みず',
+          meaning: 'Air (minum / dingin)',
+        },
+        {
+          word: '水泳',
+          segments: [{ text: '水泳', reading: 'すいえい' }],
+          reading: 'すいえい',
+          meaning: 'Berenang',
+        },
+      ],
+    },
+    {
+      id: 'bkb3-03',
+      character: '金',
+      meaning: 'Emas / Logam / Uang',
+      onyomi: ['キン', 'コン'],
+      kunyomi: ['かね', 'かな'],
+      strokeCount: 8,
+      compounds: [
+        {
+          word: '金曜日',
+          segments: [{ text: '金曜日', reading: 'きんようび' }],
+          reading: 'きんようび',
+          meaning: 'Hari Jumat',
+        },
+        {
+          word: 'お金',
+          segments: [
+            { text: 'お' },
+            { text: '金', reading: 'かね' },
+          ],
+          reading: 'おかね',
+          meaning: 'Uang',
+        },
+        {
+          word: '料金',
+          segments: [{ text: '料金', reading: 'りょうきん' }],
+          reading: 'りょうきん',
+          meaning: 'Biaya / Tarif',
+        },
+      ],
+    },
+    {
+      id: 'bkb3-04',
+      character: '土',
+      meaning: 'Tanah / Bumi',
+      onyomi: ['ド', 'ト'],
+      kunyomi: ['つち'],
+      strokeCount: 3,
+      compounds: [
+        {
+          word: '土曜日',
+          segments: [{ text: '土曜日', reading: 'どようび' }],
+          reading: 'どようび',
+          meaning: 'Hari Sabtu',
+        },
+        {
+          word: '土地',
+          segments: [{ text: '土地', reading: 'とち' }],
+          reading: 'とち',
+          meaning: 'Lahan / Tanah',
+        },
+        {
+          word: 'お土産',
+          segments: [
+            { text: 'お' },
+            { text: '土産', reading: 'みやげ' },
+          ],
+          reading: 'おみやげ',
+          meaning: 'Oleh-oleh',
+        },
+      ],
+    },
+    {
+      id: 'bkb3-05',
+      character: '曜',
+      meaning: 'Hari dalam Seminggu',
+      onyomi: ['ヨウ'],
+      kunyomi: [],
+      strokeCount: 18,
+      compounds: [
+        {
+          word: '何曜日',
+          segments: [{ text: '何曜日', reading: 'なんようび' }],
+          reading: 'なんようび',
+          meaning: 'Hari apa',
+        },
+        {
+          word: '日曜日',
+          segments: [{ text: '日曜日', reading: 'にちようび' }],
+          reading: 'にちようび',
+          meaning: 'Hari Minggu',
+        },
+        {
+          word: '月曜日',
+          segments: [{ text: '月曜日', reading: 'げつようび' }],
+          reading: 'げつようび',
+          meaning: 'Hari Senin',
+        },
+      ],
+    },
+    {
+      id: 'bkb3-06',
+      character: '年',
+      meaning: 'Tahun',
+      onyomi: ['ネン'],
+      kunyomi: ['とし'],
+      strokeCount: 6,
+      compounds: [
+        {
+          word: '今年',
+          segments: [{ text: '今年', reading: 'ことし' }],
+          reading: 'ことし',
+          meaning: 'Tahun ini',
+        },
+        {
+          word: '去年',
+          segments: [{ text: '去年', reading: 'きょねん' }],
+          reading: 'きょねん',
+          meaning: 'Tahun lalu',
+        },
+        {
+          word: '来年',
+          segments: [{ text: '来年', reading: 'らいねん' }],
+          reading: 'らいねん',
+          meaning: 'Tahun depan',
+        },
+      ],
+    },
+    {
+      id: 'bkb3-07',
+      character: '時',
+      meaning: 'Waktu / Jam',
+      onyomi: ['ジ'],
+      kunyomi: ['とき'],
+      strokeCount: 10,
+      compounds: [
+        {
+          word: '時間',
+          segments: [{ text: '時間', reading: 'じかん' }],
+          reading: 'じかん',
+          meaning: 'Waktu / Durasi jam',
+        },
+        {
+          word: '時計',
+          segments: [{ text: '時計', reading: 'とけい' }],
+          reading: 'とけい',
+          meaning: 'Jam (tangan / dinding)',
+        },
+        {
+          word: '一時',
+          segments: [{ text: '一時', reading: 'いちじ' }],
+          reading: 'いちじ',
+          meaning: 'Pukul satu',
+        },
+      ],
+    },
+    {
+      id: 'bkb3-08',
+      character: '分',
+      meaning: 'Menit / Bagian / Mengerti',
+      onyomi: ['フン', 'プン', 'ブン'],
+      kunyomi: ['わ・かる', 'わ・ける'],
+      strokeCount: 4,
+      compounds: [
+        {
+          word: '五分',
+          segments: [{ text: '五分', reading: 'ごふん' }],
+          reading: 'ごふん',
+          meaning: 'Lima menit',
+        },
+        {
+          word: '十分',
+          segments: [{ text: '十分', reading: 'じゅっぷん' }],
+          reading: 'じゅっぷん',
+          meaning: 'Sepuluh menit',
+        },
+        {
+          word: '分かる',
+          segments: [
+            { text: '分', reading: 'わ' },
+            { text: 'かる' },
+          ],
+          reading: 'わかる',
+          meaning: 'Mengerti / Paham',
+        },
+      ],
+    },
+    {
+      id: 'bkb3-09',
+      character: '半',
+      meaning: 'Setengah',
+      onyomi: ['ハン'],
+      kunyomi: ['なか・ば'],
+      strokeCount: 5,
+      compounds: [
+        {
+          word: '半分',
+          segments: [{ text: '半分', reading: 'はんぶん' }],
+          reading: 'はんぶん',
+          meaning: 'Setengah bagian',
+        },
+        {
+          word: '一時半',
+          segments: [{ text: '一時半', reading: 'いちじはん' }],
+          reading: 'いちじはん',
+          meaning: 'Pukul setengah dua (1:30)',
+        },
+        {
+          word: '半年',
+          segments: [{ text: '半年', reading: 'はんとし' }],
+          reading: 'はんとし',
+          meaning: 'Setengah tahun',
+        },
+      ],
+    },
+    {
+      id: 'bkb3-10',
+      character: '毎',
+      meaning: 'Setiap',
+      onyomi: ['マイ'],
+      kunyomi: [],
+      strokeCount: 6,
+      compounds: [
+        {
+          word: '毎日',
+          segments: [{ text: '毎日', reading: 'まいにち' }],
+          reading: 'まいにち',
+          meaning: 'Setiap hari',
+        },
+        {
+          word: '毎朝',
+          segments: [{ text: '毎朝', reading: 'まいあさ' }],
+          reading: 'まいあさ',
+          meaning: 'Setiap pagi',
+        },
+        {
+          word: '毎年',
+          segments: [{ text: '毎年', reading: 'まいとし' }],
+          reading: 'まいとし',
+          meaning: 'Setiap tahun',
+        },
+      ],
+    },
+  ],
+};

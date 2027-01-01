@@ -1,0 +1,298 @@
+import type { KanjiChapter } from '../../types';
+
+export const kanjiVol2Bab24: KanjiChapter = {
+  volume: 'hijau',
+  chapter: 24,
+  title: 'Ekonomi, Industri & Bisnis',
+  entries: [
+    {
+      id: 'bkb2-24-01',
+      character: '業',
+      meaning: 'Industri / Bisnis / Tugas',
+      onyomi: ['ギョウ'],
+      kunyomi: ['わざ'],
+      strokeCount: 13,
+      compounds: [
+        {
+          word: '授業',
+          segments: [{ text: '授業', reading: 'じゅぎょう' }],
+          reading: 'じゅぎょう',
+          meaning: 'Pelajaran / Kelas',
+        },
+        {
+          word: '卒業',
+          segments: [{ text: '卒業', reading: 'そつぎょう' }],
+          reading: 'そつぎょう',
+          meaning: 'Kelulusan',
+        },
+        {
+          word: '工業',
+          segments: [{ text: '工業', reading: 'こうぎょう' }],
+          reading: 'こうぎょう',
+          meaning: 'Industri manufaktur',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-24-02',
+      character: '工',
+      meaning: 'Pabrik / Teknik / Karya',
+      onyomi: ['コウ', 'ク'],
+      kunyomi: [],
+      strokeCount: 3,
+      compounds: [
+        {
+          word: '工場',
+          segments: [{ text: '工場', reading: 'こうじょう' }],
+          reading: 'こうじょう',
+          meaning: 'Pabrik',
+        },
+        {
+          word: '工事',
+          segments: [{ text: '工事', reading: 'こうじ' }],
+          reading: 'こうじ',
+          meaning: 'Konstruksi / Pekerjaan jalan',
+        },
+        {
+          word: '工夫',
+          segments: [{ text: '工夫', reading: 'くふう' }],
+          reading: 'くふう',
+          meaning: 'Akal / Upaya kreatif',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-24-03',
+      character: '商',
+      meaning: 'Dagang / Niaga',
+      onyomi: ['ショウ'],
+      kunyomi: ['あきな・う'],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '商品',
+          segments: [{ text: '商品', reading: 'しょうひん' }],
+          reading: 'しょうひん',
+          meaning: 'Produk / Barang dagangan',
+        },
+        {
+          word: '商業',
+          segments: [{ text: '商業', reading: 'しょうぎょう' }],
+          reading: 'しょうぎょう',
+          meaning: 'Perdagangan / Komersial',
+        },
+        {
+          word: '商店街',
+          segments: [{ text: '商店街', reading: 'しょうてんがい' }],
+          reading: 'しょうてんがい',
+          meaning: 'Kawasan pertokoan',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-24-04',
+      character: '経',
+      meaning: 'Ekonomi / Mengalami / Lewat',
+      onyomi: ['ケイ'],
+      kunyomi: ['へ・る'],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '経済',
+          segments: [{ text: '経済', reading: 'けいざい' }],
+          reading: 'けいざい',
+          meaning: 'Ekonomi',
+        },
+        {
+          word: '経験',
+          segments: [{ text: '経験', reading: 'けいけん' }],
+          reading: 'けいけん',
+          meaning: 'Pengalaman',
+        },
+        {
+          word: '経由',
+          segments: [{ text: '経由', reading: 'けいゆ' }],
+          reading: 'けいゆ',
+          meaning: 'Melalui / Via',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-24-05',
+      character: '済',
+      meaning: 'Selesai / Ekonomi',
+      onyomi: ['サイ'],
+      kunyomi: ['す・む', 'す・ます'],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '経済',
+          segments: [{ text: '経済', reading: 'けいざい' }],
+          reading: 'けいざい',
+          meaning: 'Ekonomi',
+        },
+        {
+          word: '済む',
+          segments: [
+            { text: '済', reading: 'す' },
+            { text: 'む' },
+          ],
+          reading: 'すむ',
+          meaning: 'Selesai / Beres',
+        },
+        {
+          word: '返済',
+          segments: [{ text: '返済', reading: 'へんさい' }],
+          reading: 'へんさい',
+          meaning: 'Pelunasan / Pengembalian uang',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-24-06',
+      character: '産',
+      meaning: 'Produksi / Melahirkan',
+      onyomi: ['サン'],
+      kunyomi: ['う・む', 'う・まれる'],
+      strokeCount: 11,
+      compounds: [
+        {
+          word: '産業',
+          segments: [{ text: '産業', reading: 'さんぎょう' }],
+          reading: 'さんぎょう',
+          meaning: 'Industri',
+        },
+        {
+          word: '生産',
+          segments: [{ text: '生産', reading: 'せいさん' }],
+          reading: 'せいさん',
+          meaning: 'Produksi',
+        },
+        {
+          word: '土産',
+          segments: [{ text: '土産', reading: 'みやげ' }],
+          reading: 'みやげ',
+          meaning: 'Oleh-oleh khas',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-24-07',
+      character: '品',
+      meaning: 'Barang / Produk / Kualitas',
+      onyomi: ['ヒン'],
+      kunyomi: ['しな'],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '品物',
+          segments: [{ text: '品物', reading: 'しなもの' }],
+          reading: 'しなもの',
+          meaning: 'Barang',
+        },
+        {
+          word: '食品',
+          segments: [{ text: '食品', reading: 'しょくひん' }],
+          reading: 'しょくひん',
+          meaning: 'Bahan makanan / Produk pangan',
+        },
+        {
+          word: '部品',
+          segments: [{ text: '部品', reading: 'ぶひん' }],
+          reading: 'ぶひん',
+          meaning: 'Suku cadang / Komponen',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-24-08',
+      character: '値',
+      meaning: 'Harga / Nilai',
+      onyomi: ['チ'],
+      kunyomi: ['ね', 'あたい'],
+      strokeCount: 10,
+      compounds: [
+        {
+          word: '値段',
+          segments: [{ text: '値段', reading: 'ねだん' }],
+          reading: 'ねだん',
+          meaning: 'Harga',
+        },
+        {
+          word: '価値',
+          segments: [{ text: '価値', reading: 'かち' }],
+          reading: 'かち',
+          meaning: 'Nilai / Harga diri',
+        },
+        {
+          word: '値引き',
+          segments: [
+            { text: '値引', reading: 'ねび' },
+            { text: 'き' },
+          ],
+          reading: 'ねびき',
+          meaning: 'Diskon / Potongan harga',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-24-09',
+      character: '段',
+      meaning: 'Tangga / Tingkat / Tahap',
+      onyomi: ['ダン'],
+      kunyomi: [],
+      strokeCount: 9,
+      compounds: [
+        {
+          word: '階段',
+          segments: [{ text: '階段', reading: 'かいだん' }],
+          reading: 'かいだん',
+          meaning: 'Tangga',
+        },
+        {
+          word: '値段',
+          segments: [{ text: '値段', reading: 'ねだん' }],
+          reading: 'ねだん',
+          meaning: 'Harga',
+        },
+        {
+          word: '普段',
+          segments: [{ text: '普段', reading: 'ふだん' }],
+          reading: 'ふだん',
+          meaning: 'Sehari-hari / Biasanya',
+        },
+      ],
+    },
+    {
+      id: 'bkb2-24-10',
+      character: '数',
+      meaning: 'Angka / Jumlah / Menghitung',
+      onyomi: ['スウ'],
+      kunyomi: ['かず', 'かぞ・える'],
+      strokeCount: 13,
+      compounds: [
+        {
+          word: '数',
+          segments: [{ text: '数', reading: 'かず' }],
+          reading: 'かず',
+          meaning: 'Jumlah / Angka',
+        },
+        {
+          word: '数学',
+          segments: [{ text: '数学', reading: 'すうがく' }],
+          reading: 'すうがく',
+          meaning: 'Matematika',
+        },
+        {
+          word: '数える',
+          segments: [
+            { text: '数', reading: 'かぞ' },
+            { text: 'える' },
+          ],
+          reading: 'かぞえる',
+          meaning: 'Menghitung',
+        },
+      ],
+    },
+  ],
+};

@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  --font-jp: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --color-sora-50: #F4F9FD;
+  --color-sora-100: #E5F1FA;
+  --color-sora-200: #C8E2F6;
+  --color-sora-300: #9ACCF0;
+  --color-sora-400: #55AFE6;
+  --color-sora-500: #0EA5E9;
+  --color-sora-600: #0284C7;
+  --color-sora-700: #0369A1;
+  --color-ink-900: #0F2942;
+  --color-ink-700: #294B6A;
+  --color-ink-500: #4F6E8C;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F4F9FD;
+    color: #0F2942;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #F4F9FD;
+  }
+}
+
+.font-jp {
+  font-family: var(--font-jp);
+}
+
+/* Ruby (Furigana) typography */
+ruby {
+  ruby-align: center;
+  ruby-position: over;
+}
+
+ruby rt {
+  font-size: 0.56em;
+  line-height: 1.2;
+  color: #0369A1;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.furigana-hidden ruby rt {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* 3D Flashcard flip utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.transform-style-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-flip-inner {
+    transition: none !important;
+  }
+}
+
+/* Subtle bottom safe-area padding for mobile devices */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Hide scrollbars cleanly on horizontal filter rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Lined notebook editor (Sakubun) */
+.lined-paper {
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 43px,
+    #cfe5f7 43px,
+    #cfe5f7 44px
+  );
+  background-attachment: local;
+  line-height: 44px;
+}
+
+/* Genkouyoushi square manuscript grid */
+.genkouyoushi-cell {
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid #9accf0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+}
+
+/* Home-only sky gradient backdrop */
+.sky-home-bg {
+  background: linear-gradient(180deg, #b8e0fa 0%, #dceffb 38%, #f1f8fe 76%, #ffffff 100%);
+}
+
+/* Calm drifting clouds */
+@keyframes cloud-drift {
+  0% {
+    transform: translate3d(-25vw, 0, 0);
+  }
+  100% {
+    transform: translate3d(120vw, 0, 0);
+  }
+}
+
+.animate-cloud-slow {
+  animation: cloud-drift 75s linear infinite;
+}
+
+.animate-cloud-medium {
+  animation: cloud-drift 54s linear infinite;
+}
+
+.animate-cloud-slower {
+  animation: cloud-drift 92s linear infinite;
+}
+
+/* Subtle wind streaks */
+@keyframes wind-glide {
+  0% {
+    transform: translate3d(-35vw, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(125vw, -18px, 0);
+    opacity: 0;
+  }
+}
+
+.animate-wind {
+  animation: wind-glide 13s ease-in-out infinite;
+}
+
+/* Floating sakura petals & small leaves carried by breeze */
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(-6vw, -6vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(52vw, 44vh, 0) rotate(190deg);
+    opacity: 0.8;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(112vw, 88vh, 0) rotate(390deg);
+    opacity: 0;
+  }
+}
+
+.animate-petal {
+  animation: petal-drift 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cloud-slow,
+  .animate-cloud-medium,
+  .animate-cloud-slower,
+  .animate-wind,
+  .animate-petal {
+    animation: none !important;
+  }
+}
+
+
