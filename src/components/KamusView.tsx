@@ -51,13 +51,13 @@ export function KamusView({
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <p className="text-xs font-medium text-[#0284C7]">
+        <p className="text-xs font-medium text-[#0284C7] dark:text-sky-400">
           Jisho Offline · Minna no Nihongo + Basic Kanji Book + 50 Kata Umum
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl dark:text-slate-100">
           Kamus
         </h1>
-        <p className="mt-1 text-sm text-[#4F6E8C]">
+        <p className="mt-1 text-sm text-[#4F6E8C] dark:text-slate-400">
           Cari instan menggunakan Kanji, Hiragana, Romaji, atau arti bahasa Indonesia.
         </p>
       </div>
@@ -65,7 +65,7 @@ export function KamusView({
       {/* Search Box */}
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0284C7]"
+          className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0284C7] dark:text-sky-400"
           aria-hidden="true"
         />
         <input
@@ -75,14 +75,14 @@ export function KamusView({
           placeholder="Cari kanji, hiragana, romaji, atau arti (mis. 銀行員, taberu, gunung)…"
           aria-label="Cari di kamus Jepang"
           autoComplete="off"
-          className="min-h-[52px] w-full rounded-2xl border border-[#CFE5F7] bg-white pl-12 pr-12 text-sm text-[#0F2942] shadow-sm shadow-[#0284C7]/5 placeholder:text-[#7B9BB8] focus:border-[#0284C7] focus:outline-none sm:text-base"
+          className="min-h-[52px] w-full rounded-2xl border border-[#CFE5F7] bg-white pl-12 pr-12 text-sm text-[#0F2942] shadow-sm shadow-[#0284C7]/5 placeholder:text-[#7B9BB8] focus:border-[#0284C7] focus:outline-none sm:text-base dark:border-slate-700 dark:bg-slate-900/85 dark:text-slate-100 dark:shadow-none dark:placeholder:text-slate-500 dark:focus:border-sky-500"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
             aria-label="Hapus pencarian"
-            className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-[#4F6E8C] hover:bg-[#EAF4FC]"
+            className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-[#4F6E8C] hover:bg-[#EAF4FC] dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -107,8 +107,8 @@ export function KamusView({
                 onClick={() => setFilter(f.id)}
                 className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#0284C7] text-white'
-                    : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC]'
+                    ? 'bg-[#0284C7] text-white dark:bg-sky-600'
+                    : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
                 {f.label}
@@ -117,19 +117,19 @@ export function KamusView({
           })}
         </div>
 
-        <p className="text-xs text-[#4F6E8C] tabular-nums">
-          Menampilkan <strong className="text-[#0F2942]">{results.length}</strong> dari{' '}
+        <p className="text-xs text-[#4F6E8C] tabular-nums dark:text-slate-400">
+          Menampilkan <strong className="text-[#0F2942] dark:text-slate-100">{results.length}</strong> dari{' '}
           {allEntries.length} entri
         </p>
       </div>
 
       {/* Results List */}
       {results.length === 0 ? (
-        <div className="rounded-3xl border border-[#CFE5F7] bg-white p-10 text-center">
-          <p className="text-base font-bold text-[#0F2942]">
+        <div className="rounded-3xl border border-[#CFE5F7] bg-white p-10 text-center dark:border-slate-700/70 dark:bg-slate-900/80">
+          <p className="text-base font-bold text-[#0F2942] dark:text-slate-100">
             Tidak ditemukan hasil untuk &ldquo;{query}&rdquo;
           </p>
-          <p className="mt-1 text-sm text-[#4F6E8C]">
+          <p className="mt-1 text-sm text-[#4F6E8C] dark:text-slate-400">
             Coba kata kunci lain dalam Kanji, Hiragana, Romaji, atau bahasa Indonesia.
           </p>
           <button
@@ -138,7 +138,7 @@ export function KamusView({
               setQuery('');
               setFilter('all');
             }}
-            className="mt-4 inline-flex min-h-[42px] items-center rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white hover:bg-[#0369A1]"
+            className="mt-4 inline-flex min-h-[42px] items-center rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white hover:bg-[#0369A1] dark:bg-sky-600 dark:hover:bg-sky-500"
           >
             Reset Pencarian
           </button>
@@ -156,28 +156,30 @@ export function KamusView({
             return (
               <div
                 key={item.id}
-                className="flex items-start justify-between gap-3 rounded-2xl border border-[#CFE5F7] bg-white p-4 shadow-sm shadow-[#0284C7]/5"
+                className="flex items-start justify-between gap-3 rounded-2xl border border-[#CFE5F7] bg-white p-4 shadow-sm shadow-[#0284C7]/5 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="font-jp text-xl font-bold text-[#0F2942]">
+                    <span className="font-jp text-xl font-bold text-[#0F2942] dark:text-slate-100">
                       {item.word}
                     </span>
                     {showFurigana && item.reading !== item.word && (
-                      <span className="font-jp text-xs font-medium text-[#0284C7]">
+                      <span className="font-jp text-xs font-medium text-[#0284C7] dark:text-sky-400">
                         {item.reading}
                       </span>
                     )}
                     {item.romaji && (
-                      <span className="text-xs text-[#4F6E8C]">{item.romaji}</span>
+                      <span className="text-xs text-[#4F6E8C] dark:text-slate-400">
+                        {item.romaji}
+                      </span>
                     )}
                   </div>
 
-                  <p className="text-sm font-semibold text-[#294B6A]">
+                  <p className="text-sm font-semibold text-[#294B6A] dark:text-slate-200">
                     {item.meaning}
                   </p>
 
-                  <p className="text-xs text-[#4F6E8C]">
+                  <p className="text-xs text-[#4F6E8C] dark:text-slate-400">
                     {item.sourceLabel}
                     {item.extraNote && item.sourceType !== 'kanji'
                       ? ` · ${item.extraNote}`
@@ -195,8 +197,8 @@ export function KamusView({
                   aria-label={`Dengar pelafalan ${item.word}`}
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
                     playing
-                      ? 'bg-[#0284C7] text-white'
-                      : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8]'
+                      ? 'bg-[#0284C7] text-white dark:bg-sky-600'
+                      : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8] dark:bg-sky-950/50 dark:text-sky-300 dark:hover:bg-sky-900/50'
                   }`}
                 >
                   {playing ? (

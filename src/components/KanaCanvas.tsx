@@ -155,13 +155,16 @@ export function KanaCanvas({ character, scriptLabel }: KanaCanvasProps) {
   };
 
   return (
-    <div className="space-y-3.5 rounded-2xl border border-[#CFE5F7] bg-[#F8FBFE] p-4">
+    <div className="space-y-3.5 rounded-2xl border border-[#CFE5F7] bg-[#F8FBFE] p-4 dark:border-slate-700 dark:bg-slate-800/60">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-[#0F2942]">
+        <span className="font-semibold text-[#0F2942] dark:text-slate-100">
           Kanvas Latihan Menulis
         </span>
-        <span className="text-[#4F6E8C] tabular-nums">
-          Goresan: <strong className="text-[#0F2942]">{drawnCount}</strong>
+        <span className="text-[#4F6E8C] tabular-nums dark:text-slate-400">
+          Goresan:{' '}
+          <strong className="text-[#0F2942] dark:text-slate-100">
+            {drawnCount}
+          </strong>
         </span>
       </div>
 
@@ -173,11 +176,11 @@ export function KanaCanvas({ character, scriptLabel }: KanaCanvasProps) {
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
           aria-label={`Area latihan menulis ${scriptLabel} ${character}`}
-          className="aspect-square w-full touch-none cursor-crosshair rounded-2xl border-2 border-[#9ACCF0] bg-white shadow-inner"
+          className="aspect-square w-full touch-none cursor-crosshair rounded-2xl border-2 border-[#9ACCF0] bg-white shadow-inner dark:border-sky-500/60"
         />
       </div>
 
-      <p className="text-center text-[11px] text-[#4F6E8C]">
+      <p className="text-center text-[11px] text-[#4F6E8C] dark:text-slate-400">
         Gunakan jari, stylus, atau mouse untuk menjiplak huruf di dalam kotak.
       </p>
 
@@ -185,7 +188,7 @@ export function KanaCanvas({ character, scriptLabel }: KanaCanvasProps) {
         <button
           type="button"
           onClick={() => setShowGuide((prev) => !prev)}
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3.5 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC]"
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3.5 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900 dark:text-sky-300 dark:hover:bg-slate-700"
         >
           {showGuide ? (
             <>
@@ -204,7 +207,7 @@ export function KanaCanvas({ character, scriptLabel }: KanaCanvasProps) {
           type="button"
           disabled={drawnCount === 0}
           onClick={handleUndo}
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3 text-xs font-medium text-[#294B6A] transition-colors hover:bg-[#EAF4FC] disabled:opacity-40"
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3 text-xs font-medium text-[#294B6A] transition-colors hover:bg-[#EAF4FC] disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
           Urungkan
@@ -213,7 +216,7 @@ export function KanaCanvas({ character, scriptLabel }: KanaCanvasProps) {
         <button
           type="button"
           onClick={handleClear}
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3.5 text-xs font-semibold text-[#DC2626] transition-colors hover:bg-[#FEF2F2]"
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3.5 text-xs font-semibold text-[#DC2626] transition-colors hover:bg-[#FEF2F2] dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Hapus / Ulangi

@@ -139,13 +139,13 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium text-[#0284C7]">
+          <p className="text-xs font-medium text-[#0284C7] dark:text-sky-400">
             Huruf Dasar Bahasa Jepang · Audio & Latihan Menulis
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl dark:text-slate-100">
             Hiragana & Katakana
           </h1>
-          <p className="mt-1 text-sm text-[#4F6E8C]">
+          <p className="mt-1 text-sm text-[#4F6E8C] dark:text-slate-400">
             Ketuk huruf apa saja untuk mendengar pelafalan dan membuka kanvas latihan menulis.
           </p>
         </div>
@@ -153,7 +153,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
         <button
           type="button"
           onClick={() => (mode === 'quiz' ? setMode('table') : startQuiz())}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1]"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1] dark:bg-sky-600 dark:hover:bg-sky-500"
         >
           <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
           {mode === 'quiz' ? 'Kembali ke Tabel' : 'Mini-Kuis Tebak Huruf'}
@@ -163,7 +163,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
       {/* Script & Group Selectors */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div
-          className="inline-flex w-full rounded-2xl bg-[#E5F1FA] p-1 sm:w-auto"
+          className="inline-flex w-full rounded-2xl bg-[#E5F1FA] p-1 sm:w-auto dark:bg-slate-800"
           role="tablist"
           aria-label="Pilih aksara"
         >
@@ -185,8 +185,8 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
             }}
             className={`min-h-[40px] flex-1 whitespace-nowrap rounded-xl px-4 text-xs font-semibold transition-colors sm:flex-initial ${
               script === 'hiragana'
-                ? 'bg-white text-[#0F2942] shadow-sm'
-                : 'text-[#4F6E8C] hover:text-[#0F2942]'
+                ? 'bg-white text-[#0F2942] shadow-sm dark:bg-slate-900 dark:text-sky-300'
+                : 'text-[#4F6E8C] hover:text-[#0F2942] dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             Hiragana (あ)
@@ -209,8 +209,8 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
             }}
             className={`min-h-[40px] flex-1 whitespace-nowrap rounded-xl px-4 text-xs font-semibold transition-colors sm:flex-initial ${
               script === 'katakana'
-                ? 'bg-white text-[#0F2942] shadow-sm'
-                : 'text-[#4F6E8C] hover:text-[#0F2942]'
+                ? 'bg-white text-[#0F2942] shadow-sm dark:bg-slate-900 dark:text-sky-300'
+                : 'text-[#4F6E8C] hover:text-[#0F2942] dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             Katakana (ア)
@@ -244,8 +244,8 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                 }}
                 className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-medium transition-colors ${
                   active
-                    ? 'bg-[#0284C7] text-white'
-                    : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC]'
+                    ? 'bg-[#0284C7] text-white dark:bg-sky-600'
+                    : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
                 {g.label}
@@ -257,12 +257,12 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
 
       {/* Mode 1: Kana Table */}
       {mode === 'table' && (
-        <div className="rounded-3xl border border-[#CFE5F7] bg-white p-4 shadow-sm shadow-[#0284C7]/5 sm:p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4F6E8C]">
-            <span className="font-semibold text-[#0F2942]">
+        <div className="rounded-3xl border border-[#CFE5F7] bg-white p-4 shadow-sm shadow-[#0284C7]/5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4F6E8C] dark:text-slate-400">
+            <span className="font-semibold text-[#0F2942] dark:text-slate-100">
               {scriptLabel} · {groupLabel}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[#0284C7]">
+            <span className="inline-flex items-center gap-1.5 text-[#0284C7] dark:text-sky-400">
               <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
               Klik huruf untuk audio & latihan menulis
             </span>
@@ -276,7 +276,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                   key={row.rowLabel}
                   className="grid grid-cols-1 gap-2 sm:grid-cols-[72px_1fr] sm:items-center sm:gap-3"
                 >
-                  <span className="text-xs font-medium text-[#4F6E8C]">
+                  <span className="text-xs font-medium text-[#4F6E8C] dark:text-slate-400">
                     {row.rowLabel}
                   </span>
                   <div className={`grid ${cols} gap-2`}>
@@ -285,7 +285,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                         return (
                           <div
                             key={`${row.rowLabel}-empty-${idx}`}
-                            className="h-[68px] rounded-2xl bg-[#F4F9FD]/60"
+                            className="h-[68px] rounded-2xl bg-[#F4F9FD]/60 dark:bg-slate-800/35"
                             aria-hidden="true"
                           />
                         );
@@ -300,8 +300,8 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                           onClick={() => handleOpenKana(cell)}
                           className={`group flex h-[68px] flex-col items-center justify-center rounded-2xl border transition-all focus-visible:outline-2 focus-visible:outline-[#0284C7] sm:h-[76px] ${
                             isPlaying || isSelected
-                              ? 'border-[#0284C7] bg-[#0284C7] text-white shadow-sm'
-                              : 'border-[#DCECF8] bg-[#F8FBFE] text-[#0F2942] hover:border-[#9ACCF0] hover:bg-[#EAF4FC]'
+                              ? 'border-[#0284C7] bg-[#0284C7] text-white shadow-sm dark:border-sky-500 dark:bg-sky-600'
+                              : 'border-[#DCECF8] bg-[#F8FBFE] text-[#0F2942] hover:border-[#9ACCF0] hover:bg-[#EAF4FC] dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:border-sky-500/60 dark:hover:bg-slate-800'
                           }`}
                         >
                           <span className="font-jp text-2xl font-bold leading-none sm:text-3xl">
@@ -311,7 +311,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                             className={`mt-1 text-[11px] font-medium ${
                               isPlaying || isSelected
                                 ? 'text-[#E5F1FA]'
-                                : 'text-[#4F6E8C]'
+                                : 'text-[#4F6E8C] dark:text-slate-400'
                             }`}
                           >
                             {cell.romaji}
@@ -329,23 +329,23 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
 
       {/* Mode 2: Mini-Kuis Tebak Huruf */}
       {mode === 'quiz' && (
-        <div className="mx-auto max-w-2xl rounded-3xl border border-[#CFE5F7] bg-white p-6 shadow-sm shadow-[#0284C7]/5 sm:p-8">
+        <div className="mx-auto max-w-2xl rounded-3xl border border-[#CFE5F7] bg-white p-6 shadow-sm shadow-[#0284C7]/5 sm:p-8 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none">
           {finished ? (
             <div className="text-center">
-              <p className="text-xs font-medium text-[#0284C7]">
+              <p className="text-xs font-medium text-[#0284C7] dark:text-sky-400">
                 Selesai · Mini-Kuis {scriptLabel}
               </p>
-              <p className="mt-2 text-5xl font-bold text-[#0F2942] tabular-nums">
+              <p className="mt-2 text-5xl font-bold text-[#0F2942] tabular-nums dark:text-slate-100">
                 {Math.round((score / quizItems.length) * 100)}
               </p>
-              <p className="mt-2 text-sm text-[#4F6E8C] tabular-nums">
+              <p className="mt-2 text-sm text-[#4F6E8C] tabular-nums dark:text-slate-400">
                 {score} dari {quizItems.length} tebakan benar
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={startQuiz}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0284C7] px-5 text-sm font-semibold text-white hover:bg-[#0369A1]"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0284C7] px-5 text-sm font-semibold text-white hover:bg-[#0369A1] dark:bg-sky-600 dark:hover:bg-sky-500"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   Main Lagi
@@ -353,7 +353,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                 <button
                   type="button"
                   onClick={() => setMode('table')}
-                  className="inline-flex min-h-[46px] items-center rounded-xl border border-[#CFE5F7] bg-white px-5 text-sm font-medium text-[#0F2942] hover:bg-[#EAF4FC]"
+                  className="inline-flex min-h-[46px] items-center rounded-xl border border-[#CFE5F7] bg-white px-5 text-sm font-medium text-[#0F2942] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                 >
                   Lihat Tabel
                 </button>
@@ -362,15 +362,31 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
           ) : (
             currentQuiz && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between text-xs text-[#4F6E8C] tabular-nums">
-                  <span>
-                    Soal {quizIdx + 1} dari {quizItems.length}
-                  </span>
-                  <span>Benar: {score}</span>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#4F6E8C] tabular-nums dark:text-slate-300">
+                    <span>
+                      Soal {quizIdx + 1} dari {quizItems.length}
+                    </span>
+                    <span className="text-[#0369A1] dark:text-sky-300">
+                      Benar: {score}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCECF8] dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-[#0284C7] transition-all duration-500 dark:bg-sky-400"
+                      style={{
+                        width: `${Math.round(
+                          ((quizIdx + (selectedRomaji !== null ? 1 : 0)) /
+                            Math.max(1, quizItems.length)) *
+                            100
+                        )}%`,
+                      }}
+                    />
+                  </div>
                 </div>
 
-                <div className="rounded-2xl bg-[#EAF4FC] py-8 text-center">
-                  <p className="font-jp text-7xl font-bold text-[#0F2942]">
+                <div className="rounded-2xl bg-[#EAF4FC] py-8 text-center dark:bg-slate-800/70">
+                  <p className="font-jp text-7xl font-bold text-[#0F2942] dark:text-slate-100">
                     {currentQuiz.target.char}
                   </p>
                   <button
@@ -382,7 +398,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                         0.82
                       )
                     }
-                    className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-white px-4 text-xs font-semibold text-[#0284C7] hover:bg-[#F4F9FD]"
+                    className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-white px-4 text-xs font-semibold text-[#0284C7] hover:bg-[#F4F9FD] dark:bg-slate-900 dark:text-sky-300 dark:hover:bg-slate-700"
                   >
                     <Volume2 className="h-4 w-4" aria-hidden="true" />
                     Dengar Suara
@@ -396,14 +412,17 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                     const answered = selectedRomaji !== null;
 
                     let styleClass =
-                      'border-[#CFE5F7] bg-[#F8FBFE] text-[#0F2942] hover:bg-[#EAF4FC]';
+                      'border-[#CFE5F7] bg-[#F8FBFE] text-[#0F2942] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:bg-slate-800';
                     if (answered) {
                       if (isRight) {
-                        styleClass = 'border-[#6EE7B7] bg-[#ECFDF5] text-[#065F46]';
+                        styleClass =
+                          'border-[#6EE7B7] bg-[#ECFDF5] text-[#065F46] scale-[1.02] dark:border-emerald-500/60 dark:bg-emerald-950/45 dark:text-emerald-200';
                       } else if (isPicked) {
-                        styleClass = 'border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]';
+                        styleClass =
+                          'border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B] dark:border-rose-500/60 dark:bg-rose-950/45 dark:text-rose-200';
                       } else {
-                        styleClass = 'border-[#E5F1FA] bg-white text-[#4F6E8C]';
+                        styleClass =
+                          'border-[#E5F1FA] bg-white text-[#4F6E8C] opacity-65 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-500';
                       }
                     }
 
@@ -411,19 +430,20 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                       <button
                         key={opt.romaji}
                         type="button"
+                        disabled={answered}
                         onClick={() => handleChooseOption(opt.romaji)}
-                        className={`flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border px-4 text-base font-bold transition-colors ${styleClass}`}
+                        className={`flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border px-4 text-base font-bold transition-all duration-300 disabled:cursor-default ${styleClass}`}
                       >
                         <span>{opt.romaji}</span>
                         {answered && isRight && (
                           <CheckCircle2
-                            className="h-4 w-4 text-[#059669]"
+                            className="h-4 w-4 text-[#059669] dark:text-emerald-400"
                             aria-hidden="true"
                           />
                         )}
                         {answered && isPicked && !isRight && (
                           <XCircle
-                            className="h-4 w-4 text-[#DC2626]"
+                            className="h-4 w-4 text-[#DC2626] dark:text-rose-400"
                             aria-hidden="true"
                           />
                         )}
@@ -436,7 +456,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                   <button
                     type="button"
                     onClick={handleNextQuiz}
-                    className="w-full min-h-[48px] rounded-xl bg-[#0284C7] text-sm font-semibold text-white hover:bg-[#0369A1]"
+                    className="animate-feedback-pop w-full min-h-[48px] rounded-xl bg-[#0284C7] text-sm font-semibold text-white hover:bg-[#0369A1] dark:bg-sky-600 dark:hover:bg-sky-500"
                   >
                     {quizIdx + 1 >= quizItems.length
                       ? 'Lihat Skor'
@@ -455,27 +475,27 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="kana-modal-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F2942]/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F2942]/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4 dark:bg-slate-950/75"
           onClick={() => setSelectedKana(null)}
         >
           <div
-            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-[#CFE5F7] bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
+            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-[#CFE5F7] bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6 dark:border-slate-700 dark:bg-slate-900"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-[#0284C7]">
+                <p className="text-xs font-medium text-[#0284C7] dark:text-sky-400">
                   {scriptLabel} · {groupLabel}
                 </p>
                 <h2
                   id="kana-modal-title"
                   className="mt-0.5 flex items-baseline gap-3"
                 >
-                  <span className="font-jp text-4xl font-bold text-[#0F2942]">
+                  <span className="font-jp text-4xl font-bold text-[#0F2942] dark:text-slate-100">
                     {selectedKana.char}
                   </span>
-                  <span className="text-lg font-bold text-[#0369A1]">
+                  <span className="text-lg font-bold text-[#0369A1] dark:text-sky-300">
                     {selectedKana.romaji}
                   </span>
                 </h2>
@@ -485,7 +505,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                 type="button"
                 onClick={() => setSelectedKana(null)}
                 aria-label="Tutup jendela huruf"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#CFE5F7] bg-[#F8FBFE] text-[#4F6E8C] transition-colors hover:bg-[#EAF4FC] hover:text-[#0F2942]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#CFE5F7] bg-[#F8FBFE] text-[#4F6E8C] transition-colors hover:bg-[#EAF4FC] hover:text-[#0F2942] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -504,8 +524,8 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                 }
                 className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors ${
                   activeAudioId === `kana-modal-${selectedKana.char}`
-                    ? 'bg-[#0369A1] text-white'
-                    : 'bg-[#0284C7] text-white hover:bg-[#0369A1]'
+                    ? 'bg-[#0369A1] text-white dark:bg-sky-700'
+                    : 'bg-[#0284C7] text-white hover:bg-[#0369A1] dark:bg-sky-600 dark:hover:bg-sky-500'
                 }`}
               >
                 <Volume2 className="h-4 w-4" aria-hidden="true" />
@@ -520,7 +540,7 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
                     0.6
                   )
                 }
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-[#F4F9FD] px-3.5 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-[#F4F9FD] px-3.5 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700"
               >
                 <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Lambat
@@ -540,18 +560,18 @@ export function KanaView({ activeAudioId, onSpeak }: KanaViewProps) {
               <button
                 type="button"
                 onClick={() => handleStepKana(-1)}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3.5 text-xs font-semibold text-[#0F2942] hover:bg-[#EAF4FC]"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3.5 text-xs font-semibold text-[#0F2942] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 Huruf Sebelumnya
               </button>
-              <span className="text-[11px] font-medium text-[#4F6E8C] tabular-nums">
+              <span className="text-[11px] font-medium text-[#4F6E8C] tabular-nums dark:text-slate-400">
                 {selectedIndex + 1} / {flatChars.length}
               </span>
               <button
                 type="button"
                 onClick={() => handleStepKana(1)}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3.5 text-xs font-semibold text-[#0F2942] hover:bg-[#EAF4FC]"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-3.5 text-xs font-semibold text-[#0F2942] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               >
                 Huruf Berikutnya
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />

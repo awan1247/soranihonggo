@@ -1,21 +1,36 @@
+import { useMemo } from 'react';
+import type { User } from 'firebase/auth';
 import {
   ArrowRight,
   BookOpenText,
+  Flame,
   Languages,
   PenLine,
   Search,
   Signpost,
+  Target,
   Type,
 } from 'lucide-react';
 import { ALL_KANJI_CHAPTERS, KANJI_VOLUME_META } from '../data/basicKanji';
 import { MINNA_CHAPTERS } from '../data/minna';
 import type { KanjiVolume, TabId } from '../types';
+import { sanitizeSafeUrl } from '../utils/cloudSync';
+import {
+  getEffectiveMemoryStatus,
+  type MemoryStatusMap,
+} from '../utils/memoryStatus';
+import { calculateStreak, type StudyGoalsState } from '../utils/studyGoals';
 
 interface HomeViewProps {
   onSelectMenu: (tab: TabId) => void;
   onOpenKanjiVolume: (volume: KanjiVolume) => void;
-  masteredKotobaCount: number;
+  masteredIds: string[];
+  memoryStatusMap: MemoryStatusMap;
+  completedChapters: number[];
   selectedChapter: number;
+  studyGoals: StudyGoalsState;
+  user: User | null;
+  isDark: boolean;
 }
 
 const TOOL_CARDS: {
@@ -33,179 +48,386 @@ const TOOL_CARDS: {
     jp: 'あ・ア',
     subtitle: 'Huruf Dasar & Kanvas',
     description:
-      'Tabel Seion, Dakuon, Handakuon, dan Yoon lengkap dengan audio, latihan kanvas menulis, serta mini-kuis.',
+      'Tabel lengkap dengan audio, kanvas menulis, dan mini-kuis huruf.',
     icon: Type,
-    iconStyle: 'bg-[#E5F2FC]/90 text-[#0284C7]',
+    iconStyle:
+      'bg-[#E5F2FC]/90 text-[#0284C7] dark:bg-sky-500/20 dark:text-sky-300',
   },
   {
     id: 'partikel',
     title: 'Partikel (Joshi)',
-    jp: '助',
+    jp: '助詞',
     subtitle: 'は・が・を・に・で',
     description:
-      'Penjelasan fungsi lengkap 13 partikel penting, perbandingan penggunaan, contoh kalimat, dan kuis partikel.',
+      'Fungsi 13 partikel penting, contoh kalimat, dan kuis interaktif.',
     icon: Signpost,
-    iconStyle: 'bg-[#E5F2FC]/90 text-[#0284C7]',
+    iconStyle:
+      'bg-[#E5F2FC]/90 text-[#0284C7] dark:bg-sky-500/20 dark:text-sky-300',
   },
   {
     id: 'sakubun',
     title: 'Sakubun',
-    jp: '作',
+    jp: '作文',
     subtitle: 'Genkouyoushi',
     description:
-      'Lembar latihan mengarang bahasa Jepang bergaris dengan contoh dan pemeriksaan serta koreksi otomatis.',
+      'Lembar mengarang bergaris dengan pemeriksaan dan koreksi otomatis.',
     icon: PenLine,
-    iconStyle: 'bg-[#E7F8F0]/90 text-[#047857]',
+    iconStyle:
+      'bg-[#E7F8F0]/90 text-[#047857] dark:bg-emerald-500/20 dark:text-emerald-300',
   },
   {
     id: 'kamus',
     title: 'Kamus',
-    jp: '辞',
+    jp: '辞書',
     subtitle: 'Jisho Offline',
     description:
-      'Cari cepat kosakata Jepang, Romaji, atau arti bahasa Indonesia dari seluruh database Bab 1–50.',
+      'Cari cepat Kanji, Hiragana, Romaji, atau arti dari seluruh buku.',
     icon: Search,
-    iconStyle: 'bg-[#E5F2FC]/90 text-[#0369A1]',
+    iconStyle:
+      'bg-[#E5F2FC]/90 text-[#0369A1] dark:bg-indigo-500/20 dark:text-indigo-300',
   },
 ];
 
 export function HomeView({
   onSelectMenu,
   onOpenKanjiVolume,
-  masteredKotobaCount,
+  masteredIds,
+  memoryStatusMap,
+  completedChapters,
   selectedChapter,
+  studyGoals,
+  user,
+  isDark,
 }: HomeViewProps) {
   const minnaCount = Object.keys(MINNA_CHAPTERS).length;
   const kanjiValues = ALL_KANJI_CHAPTERS;
   const merahCount = kanjiValues.filter((c) => c.volume === 'merah').length;
   const hijauCount = kanjiValues.filter((c) => c.volume === 'hijau').length;
 
+  const masteredSet = useMemo(() => new Set(masteredIds), [masteredIds]);
+
+  // Compute progress percentages for both curriculum books
+  const { totalKanjiEntries, masteredKanjiCount, minnaChapterPct, kanjiPct } =
+    useMemo(() => {
+      let totalK = 0;
+      let masteredK = 0;
+      for (const ch of kanjiValues) {
+        for (const entry of ch.entries) {
+          totalK += 1;
+          if (
+            getEffectiveMemoryStatus(entry.id, memoryStatusMap, masteredSet) ===
+            'mastered'
+          ) {
+            masteredK += 1;
+          }
+        }
+      }
+      const minnaPct =
+        minnaCount > 0
+          ? Math.min(100, Math.round((completedChapters.length / minnaCount) * 100))
+          : 0;
+      const kPct =
+        totalK > 0 ? Math.min(100, Math.round((masteredK / totalK) * 100)) : 0;
+      return {
+        totalKanjiEntries: totalK,
+        masteredKanjiCount: masteredK,
+        minnaChapterPct: minnaPct,
+        kanjiPct: kPct,
+      };
+    }, [kanjiValues, memoryStatusMap, masteredSet, completedChapters.length, minnaCount]);
+
+  // Count mastered kotoba across Minna chapters
+  const masteredKotobaCount = useMemo(() => {
+    let count = 0;
+    for (const ch of Object.values(MINNA_CHAPTERS)) {
+      for (const item of ch.kotoba) {
+        if (
+          getEffectiveMemoryStatus(item.id, memoryStatusMap, masteredSet) ===
+          'mastered'
+        ) {
+          count += 1;
+        }
+      }
+    }
+    return count;
+  }, [memoryStatusMap, masteredSet]);
+
+  // Daily goal summary
+  const dailyTargets = studyGoals.dailyTargets;
+  const dailyCounts = studyGoals.dailyCounts;
+  const dailyPct = useMemo(() => {
+    const keys: (keyof typeof dailyTargets)[] = ['kotoba', 'quiz', 'practice'];
+    const sum = keys.reduce((acc, k) => {
+      const ratio = dailyTargets[k] > 0 ? Math.min(1, dailyCounts[k] / dailyTargets[k]) : 1;
+      return acc + ratio;
+    }, 0);
+    return Math.round((sum / keys.length) * 100);
+  }, [dailyCounts, dailyTargets]);
+
+  const streak = useMemo(
+    () => calculateStreak(studyGoals.activeDays),
+    [studyGoals.activeDays]
+  );
+
+  const safePhoto = sanitizeSafeUrl(user?.photoURL);
+  const firstName = user?.displayName
+    ? user.displayName.split(/\s+/)[0]
+    : null;
+  const jpGreeting = isDark ? 'こんばんは！' : 'こんにちは！';
+  const greetingLine = firstName
+    ? `${jpGreeting} Selamat belajar, ${firstName}`
+    : `${jpGreeting} Siap belajar hari ini?`;
+
   return (
-    <div className="relative z-10 space-y-8">
-      {/* Glassmorphism Hero Card */}
-      <section className="rounded-3xl border border-white/80 bg-white/65 p-6 shadow-lg shadow-[#0284C7]/5 backdrop-blur-md sm:p-8">
-        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#0284C7]">
-              Minna no Nihongo ({minnaCount} bab lengkap) · Basic Kanji Book ({kanjiValues.length} bab aktif)
-            </p>
-            <h1
-              className="mt-2 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-4xl"
-              style={{ textWrap: 'balance' }}
-            >
-              Belajar bahasa Jepang dengan tenang, terarah, dan bertahap.
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-[#395B7B] sm:text-base">
-              Pilih buku kurikulum utama di bawah untuk mulai belajar per bab, atau gunakan alat bantu huruf dasar, partikel, menulis karangan, dan kamus offline kapan saja.
+    <div className="relative z-10 space-y-6 sm:space-y-7">
+      {/* Section (a): Compact Hero Card with Profile, Japanese Greeting & Daily Goal Summary */}
+      <section
+        aria-label="Ringkasan profil dan target harian"
+        className="glass-card rounded-3xl p-5 sm:p-7"
+      >
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
+          {/* Greeting + Identity */}
+          <div className="space-y-2.5 lg:col-span-7">
+            <div className="flex items-center gap-3">
+              {user && safePhoto && (
+                <img
+                  src={safePhoto}
+                  alt={user.displayName || 'Foto profil'}
+                  referrerPolicy="no-referrer"
+                  className="h-11 w-11 shrink-0 rounded-2xl border border-white/80 object-cover shadow-sm dark:border-slate-600"
+                />
+              )}
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#0284C7] dark:text-sky-300">
+                  {user
+                    ? `Tersinkron ke Google · ${minnaCount} bab Minna · ${kanjiValues.length} bab Kanji`
+                    : `Mode Tamu (Lokal) · ${minnaCount} bab Minna · ${kanjiValues.length} bab Kanji`}
+                </p>
+                <h1
+                  className="mt-0.5 text-xl font-bold tracking-tight text-[#0F2942] dark:text-white sm:text-2xl md:text-3xl"
+                  style={{ textWrap: 'balance' }}
+                >
+                  <span className="font-jp">{jpGreeting}</span>{' '}
+                  <span className="font-sans">
+                    {firstName
+                      ? `Selamat belajar, ${firstName}.`
+                      : 'Belajar bahasa Jepang dengan tenang.'}
+                  </span>
+                </h1>
+              </div>
+            </div>
+
+            <p className="text-xs leading-relaxed text-[#395B7B] dark:text-slate-300 sm:text-sm">
+              <span className="font-jp font-medium text-[#0369A1] dark:text-sky-300">
+                毎日少しずつ、がんばりましょう。
+              </span>{' '}
+              Sedikit demi sedikit setiap hari agar hafalan semakin kuat.
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-6 border-t border-[#CFE5F7]/70 pt-4 text-sm md:border-l md:border-t-0 md:pl-6 md:pt-0">
-            <div>
-              <p className="text-xs text-[#4F6E8C]">Bab Terakhir</p>
-              <p className="mt-0.5 text-xl font-bold text-[#0F2942] tabular-nums">
-                Bab {selectedChapter}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[#4F6E8C]">Kotoba Hafal</p>
-              <p className="mt-0.5 text-xl font-bold text-[#0284C7] tabular-nums">
-                {masteredKotobaCount}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Bagian 1 — Kurikulum Buku (Kartu Utama Besar) */}
-      <section aria-labelledby="kurikulum-buku-heading">
-        <div className="mb-4 flex items-baseline justify-between px-1">
-          <h2
-            id="kurikulum-buku-heading"
-            className="text-base font-bold text-[#0F2942]"
-          >
-            Kurikulum Buku
-          </h2>
-          <span className="text-xs font-medium text-[#395B7B]">
-            2 buku utama
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {/* Buku 1: Minna no Nihongo */}
-          <article className="group flex flex-col justify-between rounded-3xl border border-white/85 bg-white/75 p-6 shadow-md shadow-[#0284C7]/5 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/90 hover:shadow-lg hover:shadow-[#0284C7]/10 sm:p-7">
-            <div>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#E5F2FC] text-[#0284C7]">
-                  <BookOpenText className="h-6 w-6" aria-hidden="true" />
+          {/* Compact Daily Goal Summary */}
+          <div className="rounded-2xl border border-[#DCECF8]/80 bg-white/65 p-4 backdrop-blur-sm dark:border-slate-700/70 dark:bg-slate-900/55 lg:col-span-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E5F2FC] text-[#0284C7] dark:bg-sky-500/20 dark:text-sky-300">
+                  <Target className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-[#0F2942] dark:text-slate-100">
+                    Target Harian
+                  </p>
+                  <p className="text-[11px] text-[#4F6E8C] tabular-nums dark:text-slate-400">
+                    Bab terakhir: Bab {selectedChapter} · Kotoba hafal:{' '}
+                    {masteredKotobaCount}
+                  </p>
                 </div>
-                <span className="font-jp text-lg font-bold tracking-wider text-[#0369A1]">
-                  みんなの日本語
+              </div>
+              <div className="flex items-center gap-2">
+                {streak > 0 && (
+                  <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#C2410C] tabular-nums dark:text-amber-300">
+                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                    {streak}h
+                  </span>
+                )}
+                <span className="text-base font-bold text-[#0284C7] tabular-nums dark:text-sky-300">
+                  {dailyPct}%
                 </span>
               </div>
-
-              <p className="mt-5 text-xs font-medium text-[#0284C7] tabular-nums">
-                Bab 1–{minnaCount} lengkap · {minnaCount} bab tersedia
-              </p>
-              <h3 className="mt-1 text-xl font-bold tracking-tight text-[#0F2942] sm:text-2xl">
-                Minna no Nihongo
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#395B7B]">
-                Kurikulum utama terstruktur per bab dengan navigasi cepat untuk materi{' '}
-                <strong className="font-semibold text-[#0F2942]">
-                  Kotoba, Bunpou, Kaiwa, Choukai, dan Dokkai
-                </strong>
-                . Dilengkapi mode Multi-Select Bab untuk Flashcard dan Kuis gabungan.
-              </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCECF8]/80 pt-5">
-              <span className="text-xs font-medium text-[#4F6E8C] tabular-nums">
-                5 materi per bab · Multi-Select Bab
+            <div
+              className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#DCECF8] dark:bg-slate-700"
+              aria-hidden="true"
+            >
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  dailyPct >= 100
+                    ? 'bg-emerald-500'
+                    : 'bg-[#0284C7] dark:bg-sky-400'
+                }`}
+                style={{ width: `${dailyPct}%` }}
+              />
+            </div>
+
+            <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#395B7B] tabular-nums dark:text-slate-300">
+              <span>
+                Kotoba{' '}
+                <strong className="text-[#0F2942] dark:text-white">
+                  {Math.min(dailyCounts.kotoba, dailyTargets.kotoba)}/{dailyTargets.kotoba}
+                </strong>
+              </span>
+              <span>
+                Kuis{' '}
+                <strong className="text-[#0F2942] dark:text-white">
+                  {Math.min(dailyCounts.quiz, dailyTargets.quiz)}/{dailyTargets.quiz}
+                </strong>
+              </span>
+              <span>
+                Latihan{' '}
+                <strong className="text-[#0F2942] dark:text-white">
+                  {Math.min(dailyCounts.practice, dailyTargets.practice)}/{dailyTargets.practice}
+                </strong>
               </span>
               <button
                 type="button"
                 onClick={() => onSelectMenu('minna')}
-                className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0369A1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7]"
+                className="font-semibold text-[#0284C7] hover:underline dark:text-sky-300"
+              >
+                Atur
+              </button>
+            </div>
+          </div>
+        </div>
+        <span className="sr-only">{greetingLine}</span>
+      </section>
+
+      {/* Section (b): 2 Symmetric Large Book Cards with Chapter Progress Bars */}
+      <section aria-labelledby="kurikulum-buku-heading">
+        <div className="mb-3.5 flex items-baseline justify-between px-1">
+          <h2
+            id="kurikulum-buku-heading"
+            className="text-base font-bold text-[#0F2942] dark:text-slate-100"
+          >
+            Kurikulum Buku
+          </h2>
+          <span className="text-xs font-medium text-[#395B7B] dark:text-slate-300">
+            2 buku utama
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+          {/* Buku 1: Minna no Nihongo */}
+          <article className="glass-card-strong group flex flex-col justify-between rounded-3xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl sm:p-7">
+            <div>
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E5F2FC] text-[#0284C7] dark:bg-sky-500/20 dark:text-sky-300">
+                  <BookOpenText className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <span className="font-jp text-lg font-bold tracking-wider text-[#0369A1] dark:text-sky-300">
+                  みんなの日本語
+                </span>
+              </div>
+
+              <p className="mt-4 text-xs font-medium text-[#0284C7] tabular-nums dark:text-sky-300">
+                Bab 1–{minnaCount} lengkap · {completedChapters.length}/{minnaCount} bab selesai
+              </p>
+              <h3 className="mt-1 text-xl font-bold tracking-tight text-[#0F2942] dark:text-white sm:text-2xl">
+                Minna no Nihongo
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#395B7B] dark:text-slate-300">
+                Materi lengkap{' '}
+                <strong className="font-semibold text-[#0F2942] dark:text-slate-100">
+                  Kotoba, Bunpou, Kaiwa, Choukai, dan Dokkai
+                </strong>{' '}
+                dengan flashcard 4 status hafalan, filter multi-bab, dan kuis gabungan.
+              </p>
+
+              {/* Progress Bar */}
+              <div className="mt-4 space-y-1.5">
+                <div className="flex items-center justify-between text-xs tabular-nums">
+                  <span className="font-medium text-[#4F6E8C] dark:text-slate-400">
+                    Progres bab selesai
+                  </span>
+                  <span className="font-bold text-[#0284C7] dark:text-sky-300">
+                    {minnaChapterPct}%
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCECF8] dark:bg-slate-700/80">
+                  <div
+                    className="h-full rounded-full bg-[#0284C7] transition-all duration-500 dark:bg-sky-400"
+                    style={{ width: `${minnaChapterPct}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCECF8]/80 pt-4 dark:border-slate-700/70">
+              <span className="text-xs font-medium text-[#4F6E8C] tabular-nums dark:text-slate-400">
+                {masteredKotobaCount} kotoba sudah hafal
+              </span>
+              <button
+                type="button"
+                onClick={() => onSelectMenu('minna')}
+                className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0369A1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7] dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950"
               >
                 Buka Daftar Bab
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </button>
             </div>
           </article>
 
           {/* Buku 2: Basic Kanji Book */}
-          <article className="group flex flex-col justify-between rounded-3xl border border-white/85 bg-white/75 p-6 shadow-md shadow-[#0284C7]/5 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/90 hover:shadow-lg hover:shadow-[#0284C7]/10 sm:p-7">
+          <article className="glass-card-strong group flex flex-col justify-between rounded-3xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#FEECEF] text-[#BE123C]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEECEF] text-[#BE123C] dark:bg-rose-500/20 dark:text-rose-300">
                   <Languages className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <span className="font-jp text-lg font-bold tracking-wider text-[#991B1B]">
+                <span className="font-jp text-lg font-bold tracking-wider text-[#991B1B] dark:text-rose-300">
                   基本漢字
                 </span>
               </div>
 
-              <p className="mt-5 text-xs font-medium text-[#BE123C] tabular-nums">
-                Vol. 1 Merah ({merahCount} bab aktif) · Vol. 2 Hijau ({hijauCount} bab aktif)
+              <p className="mt-4 text-xs font-medium text-[#BE123C] tabular-nums dark:text-rose-300">
+                Vol. 1 Merah ({merahCount} bab) · Vol. 2 Hijau ({hijauCount} bab)
               </p>
-              <h3 className="mt-1 text-xl font-bold tracking-tight text-[#0F2942] sm:text-2xl">
+              <h3 className="mt-1 text-xl font-bold tracking-tight text-[#0F2942] dark:text-white sm:text-2xl">
                 Basic Kanji Book
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#395B7B]">
-                Belajar Kanji bertahap dari{' '}
-                <strong className="font-semibold text-[#0F2942]">
+              <p className="mt-2 text-sm leading-relaxed text-[#395B7B] dark:text-slate-300">
+                <strong className="font-semibold text-[#0F2942] dark:text-slate-100">
                   {KANJI_VOLUME_META.merah.label}
                 </strong>{' '}
-                dan{' '}
-                <strong className="font-semibold text-[#0F2942]">
+                &{' '}
+                <strong className="font-semibold text-[#0F2942] dark:text-slate-100">
                   {KANJI_VOLUME_META.hijau.label}
-                </strong>
-                . Dilengkapi Multi-Select Bab, Latihan Menulis (Canvas), serta 3 Mode Kuis Kanji.
+                </strong>{' '}
+                dengan flashcard 3D, status hafalan, kanvas menulis, serta 3 mode kuis Kanji.
               </p>
+
+              {/* Progress Bar */}
+              <div className="mt-4 space-y-1.5">
+                <div className="flex items-center justify-between text-xs tabular-nums">
+                  <span className="font-medium text-[#4F6E8C] dark:text-slate-400">
+                    Progres kanji hafal ({masteredKanjiCount}/{totalKanjiEntries})
+                  </span>
+                  <span className="font-bold text-[#BE123C] dark:text-rose-300">
+                    {kanjiPct}%
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCECF8] dark:bg-slate-700/80">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#BE123C] to-[#059669] transition-all duration-500"
+                    style={{ width: `${kanjiPct}%` }}
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#DCECF8]/80 pt-5">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#DCECF8]/80 pt-4 dark:border-slate-700/70">
               <button
                 type="button"
                 onClick={() => onOpenKanjiVolume('merah')}
@@ -217,7 +439,7 @@ export function HomeView({
               <button
                 type="button"
                 onClick={() => onOpenKanjiVolume('hijau')}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 text-xs font-semibold text-[#047857] transition-colors hover:bg-[#D1FAE5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857] sm:text-sm"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 text-xs font-semibold text-[#047857] transition-colors hover:bg-[#D1FAE5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25 sm:text-sm"
               >
                 Vol. 2 (Hijau)
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -227,21 +449,21 @@ export function HomeView({
         </div>
       </section>
 
-      {/* Bagian 2 — Materi Dasar & Alat Bantu (Kartu Menu Sekunder) */}
+      {/* Section (c): Uniform 2x2 Grid for Kana, Partikel, Sakubun, and Kamus */}
       <section aria-labelledby="materi-dasar-heading">
-        <div className="mb-4 flex items-baseline justify-between px-1">
+        <div className="mb-3.5 flex items-baseline justify-between px-1">
           <h2
             id="materi-dasar-heading"
-            className="text-base font-bold text-[#0F2942]"
+            className="text-base font-bold text-[#0F2942] dark:text-slate-100"
           >
             Materi Dasar & Alat Bantu
           </h2>
-          <span className="text-xs font-medium text-[#395B7B] tabular-nums">
+          <span className="text-xs font-medium text-[#395B7B] tabular-nums dark:text-slate-300">
             4 alat belajar
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
           {TOOL_CARDS.map((card) => {
             const Icon = card.icon;
             return (
@@ -249,32 +471,32 @@ export function HomeView({
                 key={card.id}
                 type="button"
                 onClick={() => onSelectMenu(card.id)}
-                className="group flex flex-col justify-between rounded-3xl border border-white/85 bg-white/65 p-5 text-left shadow-md shadow-[#0284C7]/5 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/85 hover:shadow-lg hover:shadow-[#0284C7]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7]"
+                className="glass-card group flex flex-col justify-between rounded-3xl p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7] sm:p-6"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-2xl ${card.iconStyle}`}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl sm:h-11 sm:w-11 ${card.iconStyle}`}
                     >
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <span className="font-jp flex h-10 min-w-10 items-center justify-center rounded-xl bg-white/75 px-2 text-base font-bold text-[#0369A1]">
+                    <span className="font-jp rounded-xl bg-white/75 px-2 py-1 text-sm font-bold text-[#0369A1] dark:bg-slate-800/80 dark:text-sky-300 sm:text-base">
                       {card.jp}
                     </span>
                   </div>
 
-                  <p className="mt-4 text-xs font-medium text-[#0284C7]">
+                  <p className="mt-3.5 text-[11px] font-medium text-[#0284C7] dark:text-sky-300 sm:text-xs">
                     {card.subtitle}
                   </p>
-                  <h3 className="mt-1 text-base font-bold text-[#0F2942]">
+                  <h3 className="mt-0.5 text-sm font-bold leading-snug text-[#0F2942] dark:text-white sm:text-base">
                     {card.title}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#395B7B]">
+                  <p className="mt-1.5 hidden text-xs leading-relaxed text-[#395B7B] dark:text-slate-300 sm:block">
                     {card.description}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-[#0284C7] transition-transform group-hover:translate-x-0.5">
+                <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[#0284C7] transition-transform group-hover:translate-x-0.5 dark:text-sky-300">
                   <span>Buka</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </div>

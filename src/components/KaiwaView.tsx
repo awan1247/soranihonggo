@@ -55,13 +55,13 @@ export function KaiwaView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium text-[#0284C7]">
+          <p className="text-xs font-medium text-[#0284C7] dark:text-sky-400">
             Minna no Nihongo · Percakapan
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl dark:text-slate-100">
             Kaiwa
           </h1>
-          <p className="mt-1 text-sm text-[#4F6E8C]">
+          <p className="mt-1 text-sm text-[#4F6E8C] dark:text-slate-400">
             Dialog percakapan per bab lengkap dengan terjemahan dan audio per baris.
           </p>
         </div>
@@ -72,8 +72,8 @@ export function KaiwaView({
             onClick={onToggleFurigana}
             className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors ${
               showFurigana
-                ? 'bg-[#0284C7] text-white hover:bg-[#0369A1]'
-                : 'border border-[#CFE5F7] bg-white text-[#0369A1] hover:bg-[#EAF4FC]'
+                ? 'bg-[#0284C7] text-white hover:bg-[#0369A1] dark:bg-sky-600 dark:hover:bg-sky-500'
+                : 'border border-[#CFE5F7] bg-white text-[#0369A1] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900 dark:text-sky-300 dark:hover:bg-slate-800'
             }`}
           >
             {showFurigana ? (
@@ -90,8 +90,8 @@ export function KaiwaView({
               onClick={handlePlayAll}
               className={`inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl px-4 text-xs font-semibold transition-colors ${
                 isPlayingAll
-                  ? 'bg-[#0369A1] text-white'
-                  : 'border border-[#CFE5F7] bg-white text-[#0369A1] hover:bg-[#EAF4FC]'
+                  ? 'bg-[#0369A1] text-white dark:bg-sky-600'
+                  : 'border border-[#CFE5F7] bg-white text-[#0369A1] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900 dark:text-sky-300 dark:hover:bg-slate-800'
               }`}
             >
               {isPlayingAll ? (
@@ -129,15 +129,17 @@ export function KaiwaView({
           onJumpToSample={() => onSelectChapter(1)}
         />
       ) : (
-        <div className="rounded-3xl border border-[#CFE5F7] bg-white p-4 shadow-sm shadow-[#0284C7]/5 sm:p-6">
-          <div className="mb-5 border-b border-[#EAF4FC] pb-4">
-            <p className="text-xs font-medium text-[#4F6E8C]">
+        <div className="rounded-3xl border border-[#CFE5F7] bg-white p-4 shadow-sm shadow-[#0284C7]/5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none">
+          <div className="mb-5 border-b border-[#EAF4FC] pb-4 dark:border-slate-800">
+            <p className="text-xs font-medium text-[#4F6E8C] dark:text-slate-400">
               Bab {chapterData.chapter} · {chapterData.title}
             </p>
-            <h2 className="font-jp mt-1 text-lg font-bold text-[#0F2942]">
+            <h2 className="font-jp mt-1 text-lg font-bold text-[#0F2942] dark:text-slate-100">
               {kaiwa.title}
             </h2>
-            <p className="mt-0.5 text-xs text-[#4F6E8C]">{kaiwa.context}</p>
+            <p className="mt-0.5 text-xs text-[#4F6E8C] dark:text-slate-400">
+              {kaiwa.context}
+            </p>
           </div>
 
           <div className="space-y-4">
@@ -149,17 +151,17 @@ export function KaiwaView({
 
               const avatarBg =
                 line.speaker === 'A'
-                  ? 'bg-[#E5F1FA] text-[#0369A1]'
+                  ? 'bg-[#E5F1FA] text-[#0369A1] dark:bg-sky-500/20 dark:text-sky-300'
                   : line.speaker === 'B'
-                  ? 'bg-[#CFE5F7] text-[#0F2942]'
-                  : 'bg-[#0284C7] text-white';
+                  ? 'bg-[#CFE5F7] text-[#0F2942] dark:bg-indigo-500/25 dark:text-indigo-200'
+                  : 'bg-[#0284C7] text-white dark:bg-sky-600';
 
               const bubbleBg =
                 line.speaker === 'C'
-                  ? 'rounded-br-md bg-[#EAF4FC] text-[#0F2942]'
+                  ? 'rounded-br-md bg-[#EAF4FC] text-[#0F2942] dark:bg-sky-950/45 dark:text-slate-100'
                   : isMiddle
-                  ? 'rounded-bl-md bg-[#F2F8FD] border border-[#CFE5F7] text-[#0F2942]'
-                  : 'rounded-bl-md border border-[#DCECF8] bg-white text-[#0F2942]';
+                  ? 'rounded-bl-md bg-[#F2F8FD] border border-[#CFE5F7] text-[#0F2942] dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100'
+                  : 'rounded-bl-md border border-[#DCECF8] bg-white text-[#0F2942] dark:border-slate-700/80 dark:bg-slate-800/50 dark:text-slate-100';
 
               return (
                 <div
@@ -177,11 +179,11 @@ export function KaiwaView({
 
                   <div
                     className={`max-w-[82%] rounded-2xl px-4 py-3 transition-shadow sm:max-w-[72%] ${bubbleBg} ${
-                      isPlaying ? 'ring-2 ring-[#0284C7]' : ''
+                      isPlaying ? 'ring-2 ring-[#0284C7] dark:ring-sky-400' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-xs font-semibold text-[#0369A1]">
+                      <span className="text-xs font-semibold text-[#0369A1] dark:text-sky-300">
                         {line.speakerName}
                       </span>
                       <button
@@ -199,8 +201,8 @@ export function KaiwaView({
                         aria-label={`Putar dialog ${line.speakerName}`}
                         className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-colors ${
                           isPlaying
-                            ? 'bg-[#0284C7] text-white'
-                            : 'bg-white text-[#0284C7] border border-[#CFE5F7] hover:bg-[#EAF4FC]'
+                            ? 'bg-[#0284C7] text-white dark:bg-sky-600'
+                            : 'bg-white text-[#0284C7] border border-[#CFE5F7] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900 dark:text-sky-400 dark:hover:bg-slate-700'
                         }`}
                       >
                         {isPlaying ? (
@@ -214,14 +216,16 @@ export function KaiwaView({
                       </button>
                     </div>
 
-                    <p className="mt-1.5 text-lg leading-loose text-[#0F2942]">
+                    <p className="mt-1.5 text-lg leading-loose text-[#0F2942] dark:text-slate-100">
                       <RubyText
                         segments={line.segments}
                         showFurigana={showFurigana}
                       />
                     </p>
-                    <p className="mt-0.5 text-xs text-[#4F6E8C]">{line.romaji}</p>
-                    <p className="mt-2 border-t border-[#CFE5F7]/70 pt-2 text-sm text-[#294B6A]">
+                    <p className="mt-0.5 text-xs text-[#4F6E8C] dark:text-slate-400">
+                      {line.romaji}
+                    </p>
+                    <p className="mt-2 border-t border-[#CFE5F7]/70 pt-2 text-sm text-[#294B6A] dark:border-slate-700/70 dark:text-slate-300">
                       {line.meaning}
                     </p>
                   </div>

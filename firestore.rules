@@ -22,7 +22,8 @@ service cloud.firestore {
         && data.selectedMinnaChapter >= 1 && data.selectedMinnaChapter <= 50
         && data.showFurigana is bool
         && data.updatedAtMs is number
-        && data.studyGoals is map;
+        && data.studyGoals is map
+        && (!('memoryStatusMap' in data) || (data.memoryStatusMap is map && data.memoryStatusMap.size() <= 4000));
     }
 
     match /users/{userId} {

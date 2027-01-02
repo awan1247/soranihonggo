@@ -162,6 +162,43 @@ Tugasmu:
   }
 });
 
+app.get('/api/tts', async (req, res) => {
+  try {
+    const rawText = typeof req.query?.q === 'string' ? req.query.q.trim() : '';
+    if (!rawText) {
+      res.status(400).json({ error: 'Parameter q tidak boleh kosong.' });
+      return;
+    }
+
+    const text = rawText.slice(0, 200);
+    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&q=${encodeURIComponent(text)}`;
+
+    const upstream = await fetch(ttsUrl, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+        Accept: 'audio/mpeg,audio/*;q=0.9,*/*;q=0.8',
+      },
+      referrerPolicy: 'no-referrer',
+    });
+
+    if (!upstream.ok) {
+      res.status(502).json({ error: 'Layanan TTS sementara tidak tersedia.' });
+      return;
+    }
+
+    const arrayBuffer = await upstream.arrayBuffer();
+    const audioBuffer = Buffer.from(arrayBuffer);
+
+    res.setHeader('Content-Type', upstream.headers.get('content-type') || 'audio/mpeg');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(audioBuffer);
+  } catch (err) {
+    console.error('TTS proxy error:', err);
+    res.status(502).json({ error: 'Gagal memuat audio TTS.' });
+  }
+});
+
 async function startServer() {
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');

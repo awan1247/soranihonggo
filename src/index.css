@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
@@ -22,12 +23,26 @@
     background-color: #F4F9FD;
     color: #0F2942;
     scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html.dark {
+    background-color: #0B1220;
+    color: #F1F5F9;
+    color-scheme: dark;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
     background-color: #F4F9FD;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  html.dark body {
+    background-color: #0B1220;
+    color: #F1F5F9;
   }
 }
 
@@ -39,15 +54,21 @@
 ruby {
   ruby-align: center;
   ruby-position: over;
+  font-family: var(--font-jp);
 }
 
 ruby rt {
+  font-family: var(--font-jp);
   font-size: 0.56em;
-  line-height: 1.2;
+  line-height: 1.25;
   color: #0369A1;
   font-weight: 500;
   letter-spacing: 0.02em;
   user-select: none;
+}
+
+html.dark ruby rt {
+  color: #38BDF8;
 }
 
 .furigana-hidden ruby rt {
@@ -55,9 +76,38 @@ ruby rt {
   opacity: 0;
 }
 
+/* Glassmorphism surfaces */
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 30px -12px rgba(2, 132, 199, 0.14);
+}
+
+html.dark .glass-card {
+  background: rgba(18, 28, 52, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 14px 36px -14px rgba(2, 6, 23, 0.65);
+}
+
+.glass-card-strong {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 32px -12px rgba(2, 132, 199, 0.16);
+}
+
+html.dark .glass-card-strong {
+  background: rgba(20, 31, 58, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 16px 40px -14px rgba(2, 6, 23, 0.72);
+}
+
 /* 3D Flashcard flip utilities */
 .perspective-1200 {
-  perspective: 1200px;
+  perspective: 1400px;
 }
 
 .transform-style-preserve-3d {
@@ -73,10 +123,31 @@ ruby rt {
   transform: rotateY(180deg);
 }
 
+.card-flip-inner {
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card-flip-inner {
     transition: none !important;
   }
+}
+
+/* Subtle quiz feedback fade-in */
+@keyframes feedback-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-feedback-pop {
+  animation: feedback-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Subtle bottom safe-area padding for mobile devices */
@@ -107,6 +178,18 @@ ruby rt {
   line-height: 44px;
 }
 
+html.dark .lined-paper {
+  background-color: #0f172a;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 43px,
+    rgba(148, 163, 184, 0.22) 43px,
+    rgba(148, 163, 184, 0.22) 44px
+  );
+  color: #f1f5f9;
+}
+
 /* Genkouyoushi square manuscript grid */
 .genkouyoushi-cell {
   width: 2.35rem;
@@ -118,9 +201,20 @@ ruby rt {
   background-color: #ffffff;
 }
 
-/* Home-only sky gradient backdrop */
+html.dark .genkouyoushi-cell {
+  border-color: rgba(100, 116, 139, 0.5);
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+/* Home-only sky gradient backdrop (Light Day & Dark Indigo Night) */
 .sky-home-bg {
   background: linear-gradient(180deg, #b8e0fa 0%, #dceffb 38%, #f1f8fe 76%, #ffffff 100%);
+  transition: background 0.45s ease;
+}
+
+html.dark .sky-home-bg {
+  background: linear-gradient(180deg, #0b1026 0%, #141e42 40%, #1b2854 76%, #0f172a 100%);
 }
 
 /* Calm drifting clouds */
@@ -193,14 +287,31 @@ ruby rt {
   animation: petal-drift 18s linear infinite;
 }
 
+/* Twinkling night stars */
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.animate-star {
+  animation: star-twinkle 3.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-cloud-slow,
   .animate-cloud-medium,
   .animate-cloud-slower,
   .animate-wind,
-  .animate-petal {
+  .animate-petal,
+  .animate-star,
+  .animate-feedback-pop {
     animation: none !important;
   }
 }
-
-

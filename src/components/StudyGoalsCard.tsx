@@ -118,10 +118,10 @@ export function StudyGoalsCard({
   return (
     <section
       aria-label="Target belajar harian dan mingguan"
-      className={`rounded-3xl border p-4 shadow-sm transition-colors sm:p-5 ${
+      className={`rounded-3xl border p-4 shadow-sm transition-colors sm:p-5 dark:shadow-none ${
         allCompleted
-          ? 'border-[#A7F3D0] bg-[#ECFDF5]/60 shadow-[#059669]/5'
-          : 'border-[#CFE5F7] bg-white shadow-[#0284C7]/5'
+          ? 'border-[#A7F3D0] bg-[#ECFDF5]/60 shadow-[#059669]/5 dark:border-emerald-500/40 dark:bg-emerald-950/25'
+          : 'border-[#CFE5F7] bg-white shadow-[#0284C7]/5 dark:border-slate-700/70 dark:bg-slate-900/80'
       }`}
     >
       {/* Header Row */}
@@ -130,8 +130,8 @@ export function StudyGoalsCard({
           <span
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
               allCompleted
-                ? 'bg-[#D1FAE5] text-[#047857]'
-                : 'bg-[#EAF4FC] text-[#0284C7]'
+                ? 'bg-[#D1FAE5] text-[#047857] dark:bg-emerald-500/20 dark:text-emerald-300'
+                : 'bg-[#EAF4FC] text-[#0284C7] dark:bg-sky-500/20 dark:text-sky-300'
             }`}
           >
             {allCompleted ? (
@@ -142,24 +142,26 @@ export function StudyGoalsCard({
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <h2 className="text-sm font-bold text-[#0F2942]">
+              <h2 className="text-sm font-bold text-[#0F2942] dark:text-slate-100">
                 Target {period === 'daily' ? 'Harian' : 'Mingguan'}
               </h2>
               <span
                 className={`text-xs font-bold tabular-nums ${
-                  allCompleted ? 'text-[#047857]' : 'text-[#0284C7]'
+                  allCompleted
+                    ? 'text-[#047857] dark:text-emerald-300'
+                    : 'text-[#0284C7] dark:text-sky-300'
                 }`}
               >
                 {overallPct}%
               </span>
               {streak > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C2410C] tabular-nums">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C2410C] tabular-nums dark:text-orange-300">
                   <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                   {streak} hari beruntun
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs leading-relaxed text-[#4F6E8C]">
+            <p className="mt-0.5 text-xs leading-relaxed text-[#4F6E8C] dark:text-slate-400">
               {motivation}
             </p>
           </div>
@@ -167,7 +169,7 @@ export function StudyGoalsCard({
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <div
-            className="inline-flex rounded-xl bg-[#E5F1FA] p-1"
+            className="inline-flex rounded-xl bg-[#E5F1FA] p-1 dark:bg-slate-800"
             role="tablist"
             aria-label="Periode target belajar"
           >
@@ -178,8 +180,8 @@ export function StudyGoalsCard({
               onClick={() => onChangePeriod('daily')}
               className={`min-h-[34px] whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors ${
                 period === 'daily'
-                  ? 'bg-white text-[#0369A1] shadow-sm'
-                  : 'text-[#4F6E8C] hover:text-[#0F2942]'
+                  ? 'bg-white text-[#0369A1] shadow-sm dark:bg-slate-900 dark:text-sky-300'
+                  : 'text-[#4F6E8C] hover:text-[#0F2942] dark:text-slate-400 dark:hover:text-slate-100'
               }`}
             >
               Harian
@@ -191,8 +193,8 @@ export function StudyGoalsCard({
               onClick={() => onChangePeriod('weekly')}
               className={`min-h-[34px] whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors ${
                 period === 'weekly'
-                  ? 'bg-white text-[#0369A1] shadow-sm'
-                  : 'text-[#4F6E8C] hover:text-[#0F2942]'
+                  ? 'bg-white text-[#0369A1] shadow-sm dark:bg-slate-900 dark:text-sky-300'
+                  : 'text-[#4F6E8C] hover:text-[#0F2942] dark:text-slate-400 dark:hover:text-slate-100'
               }`}
             >
               Mingguan
@@ -205,8 +207,8 @@ export function StudyGoalsCard({
             aria-expanded={editing}
             className={`inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-semibold transition-colors ${
               editing
-                ? 'border-[#0284C7] bg-[#EAF4FC] text-[#0369A1]'
-                : 'border-[#CFE5F7] bg-[#F8FBFE] text-[#294B6A] hover:bg-[#EAF4FC]'
+                ? 'border-[#0284C7] bg-[#EAF4FC] text-[#0369A1] dark:border-sky-500/60 dark:bg-sky-950/40 dark:text-sky-300'
+                : 'border-[#CFE5F7] bg-[#F8FBFE] text-[#294B6A] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -229,20 +231,20 @@ export function StudyGoalsCard({
               key={metric.key}
               className={`rounded-2xl border px-3.5 py-3 ${
                 done
-                  ? 'border-[#A7F3D0] bg-white'
-                  : 'border-[#E5F1FA] bg-[#F8FBFE]'
+                  ? 'border-[#A7F3D0] bg-white dark:border-emerald-500/40 dark:bg-emerald-950/20'
+                  : 'border-[#E5F1FA] bg-[#F8FBFE] dark:border-slate-800 dark:bg-slate-800/50'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F2942]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F2942] dark:text-slate-100">
                   {done ? (
                     <CheckCircle2
-                      className="h-3.5 w-3.5 shrink-0 text-[#059669]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#059669] dark:text-emerald-400"
                       aria-hidden="true"
                     />
                   ) : (
                     <Icon
-                      className="h-3.5 w-3.5 shrink-0 text-[#0284C7]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#0284C7] dark:text-sky-400"
                       aria-hidden="true"
                     />
                   )}
@@ -250,7 +252,9 @@ export function StudyGoalsCard({
                 </span>
                 <span
                   className={`text-xs font-bold tabular-nums ${
-                    done ? 'text-[#047857]' : 'text-[#0369A1]'
+                    done
+                      ? 'text-[#047857] dark:text-emerald-300'
+                      : 'text-[#0369A1] dark:text-sky-300'
                   }`}
                 >
                   {Math.min(current, target)}/{target}
@@ -260,19 +264,21 @@ export function StudyGoalsCard({
 
               <div
                 className={`mt-2 h-2 w-full overflow-hidden rounded-full ${
-                  done ? 'bg-[#D1FAE5]' : 'bg-[#DCECF8]'
+                  done
+                    ? 'bg-[#D1FAE5] dark:bg-emerald-950/60'
+                    : 'bg-[#DCECF8] dark:bg-slate-700'
                 }`}
                 aria-hidden="true"
               >
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
-                    done ? 'bg-[#059669]' : 'bg-[#0284C7]'
+                    done ? 'bg-[#059669] dark:bg-emerald-400' : 'bg-[#0284C7] dark:bg-sky-400'
                   }`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
 
-              <p className="mt-1.5 text-[11px] text-[#4F6E8C] tabular-nums">
+              <p className="mt-1.5 text-[11px] text-[#4F6E8C] tabular-nums dark:text-slate-400">
                 {done
                   ? `Target ${metric.unit} tercapai`
                   : `Sisa ${target - current} ${metric.unit} lagi`}
@@ -284,9 +290,9 @@ export function StudyGoalsCard({
 
       {/* Inline Target Editor */}
       {editing && (
-        <div className="mt-4 space-y-3 border-t border-[#E5F1FA] pt-4">
+        <div className="mt-4 space-y-3 border-t border-[#E5F1FA] pt-4 dark:border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-[#0F2942]">
+            <p className="text-xs font-semibold text-[#0F2942] dark:text-slate-100">
               Sesuaikan Target {period === 'daily' ? 'Harian' : 'Mingguan'}
             </p>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -302,8 +308,8 @@ export function StudyGoalsCard({
                     onClick={() => onUpdateTargets(period, preset.targets)}
                     className={`min-h-[32px] rounded-lg px-2.5 text-xs font-semibold transition-colors ${
                       isActive
-                        ? 'bg-[#0284C7] text-white'
-                        : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC]'
+                        ? 'bg-[#0284C7] text-white dark:bg-sky-600'
+                        : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                     }`}
                   >
                     {preset.label}
@@ -319,13 +325,13 @@ export function StudyGoalsCard({
               return (
                 <div
                   key={metric.key}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#CFE5F7] bg-white px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#CFE5F7] bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800/70"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-[#0F2942]">
+                    <p className="truncate text-xs font-semibold text-[#0F2942] dark:text-slate-100">
                       {metric.label}
                     </p>
-                    <p className="text-[11px] text-[#4F6E8C] tabular-nums">
+                    <p className="text-[11px] text-[#4F6E8C] tabular-nums dark:text-slate-400">
                       {targets[metric.key]} {metric.unit}
                     </p>
                   </div>
@@ -335,7 +341,7 @@ export function StudyGoalsCard({
                       onClick={() => adjustTarget(metric.key, -step)}
                       disabled={targets[metric.key] <= 1}
                       aria-label={`Kurangi target ${metric.label}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE5F7] bg-[#F4F9FD] text-[#0369A1] hover:bg-[#EAF4FC] disabled:opacity-40"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE5F7] bg-[#F4F9FD] text-[#0369A1] hover:bg-[#EAF4FC] disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-sky-300 dark:hover:bg-slate-800"
                     >
                       <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -343,7 +349,7 @@ export function StudyGoalsCard({
                       type="button"
                       onClick={() => adjustTarget(metric.key, step)}
                       aria-label={`Tambah target ${metric.label}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE5F7] bg-[#F4F9FD] text-[#0369A1] hover:bg-[#EAF4FC]"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CFE5F7] bg-[#F4F9FD] text-[#0369A1] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900 dark:text-sky-300 dark:hover:bg-slate-800"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>

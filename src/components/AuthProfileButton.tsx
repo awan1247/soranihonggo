@@ -135,7 +135,7 @@ export function AuthProfileButton({
   if (!authReady) {
     return (
       <div
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#CFE5F7] bg-white/80 text-[#0284C7]"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#CFE5F7] bg-white/80 text-[#0284C7] dark:border-slate-700 dark:bg-slate-800/80 dark:text-sky-300"
         aria-label="Memeriksa status akun"
       >
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -151,11 +151,11 @@ export function AuthProfileButton({
           onClick={handleLoginClick}
           disabled={signingIn}
           title="Masuk dengan Google untuk sinkronisasi progres antar perangkat (atau lanjut sebagai Tamu secara lokal)"
-          className="inline-flex min-h-[36px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#CFE5F7] bg-white px-2.5 text-xs font-semibold text-[#0F2942] shadow-sm transition-colors hover:border-[#9ACCF0] hover:bg-[#F4F9FD] focus-visible:outline-2 focus-visible:outline-[#0284C7] disabled:opacity-60 sm:px-3"
+          className="inline-flex min-h-[36px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#CFE5F7] bg-white px-2.5 text-xs font-semibold text-[#0F2942] shadow-sm transition-colors hover:border-[#9ACCF0] hover:bg-[#F4F9FD] focus-visible:outline-2 focus-visible:outline-[#0284C7] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-100 dark:hover:bg-slate-700 sm:px-3"
         >
           {signingIn ? (
             <Loader2
-              className="h-4 w-4 shrink-0 animate-spin text-[#0284C7]"
+              className="h-4 w-4 shrink-0 animate-spin text-[#0284C7] dark:text-sky-300"
               aria-hidden="true"
             />
           ) : (
@@ -176,17 +176,17 @@ export function AuthProfileButton({
         {syncError && (
           <div
             role="alert"
-            className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[#FECACA] bg-white p-3.5 text-xs text-[#991B1B] shadow-lg"
+            className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[#FECACA] bg-white p-3.5 text-xs text-[#991B1B] shadow-lg dark:border-red-500/40 dark:bg-[#131D31] dark:text-red-300"
           >
             <p className="leading-relaxed">{syncError}</p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-[11px] text-[#4F6E8C]">
+              <span className="text-[11px] text-[#4F6E8C] dark:text-slate-400">
                 Mode Tamu (lokal) tetap aktif.
               </span>
               <button
                 type="button"
                 onClick={onDismissError}
-                className="font-semibold text-[#0369A1] hover:underline"
+                className="font-semibold text-[#0369A1] hover:underline dark:text-sky-300"
               >
                 Tutup
               </button>
@@ -208,7 +208,7 @@ export function AuthProfileButton({
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="inline-flex min-h-[36px] max-w-[190px] items-center gap-2 rounded-lg border border-[#CFE5F7] bg-white/95 py-1 pl-1 pr-2.5 text-xs font-semibold text-[#0F2942] shadow-sm transition-colors hover:border-[#9ACCF0] hover:bg-[#F4F9FD] focus-visible:outline-2 focus-visible:outline-[#0284C7]"
+        className="inline-flex min-h-[36px] max-w-[190px] items-center gap-2 rounded-lg border border-[#CFE5F7] bg-white/95 py-1 pl-1 pr-2.5 text-xs font-semibold text-[#0F2942] shadow-sm transition-colors hover:border-[#9ACCF0] hover:bg-[#F4F9FD] focus-visible:outline-2 focus-visible:outline-[#0284C7] dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-100 dark:hover:bg-slate-700"
       >
         {safePhoto && !imgFailed ? (
           <img
@@ -219,7 +219,7 @@ export function AuthProfileButton({
             className="h-7 w-7 shrink-0 rounded-md object-cover"
           />
         ) : (
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#E5F1FA] text-[11px] font-bold text-[#0369A1]">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#E5F1FA] text-[11px] font-bold text-[#0369A1] dark:bg-sky-500/20 dark:text-sky-300">
             {getInitials(displayName)}
           </span>
         )}
@@ -232,17 +232,17 @@ export function AuthProfileButton({
         </span>
         {syncStatus === 'syncing' ? (
           <Loader2
-            className="h-3.5 w-3.5 shrink-0 animate-spin text-[#0284C7]"
+            className="h-3.5 w-3.5 shrink-0 animate-spin text-[#0284C7] dark:text-sky-300"
             aria-label="Sedang menyinkronkan"
           />
         ) : syncStatus === 'error' ? (
           <CloudOff
-            className="h-3.5 w-3.5 shrink-0 text-[#DC2626]"
+            className="h-3.5 w-3.5 shrink-0 text-[#DC2626] dark:text-red-400"
             aria-label="Sinkronisasi gagal"
           />
         ) : (
           <CheckCircle2
-            className="h-3.5 w-3.5 shrink-0 text-[#059669]"
+            className="h-3.5 w-3.5 shrink-0 text-[#059669] dark:text-emerald-400"
             aria-label="Tersinkron ke cloud"
           />
         )}
@@ -251,10 +251,10 @@ export function AuthProfileButton({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white shadow-xl shadow-[#0284C7]/10"
+          className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white shadow-xl shadow-[#0284C7]/10 dark:border-slate-700 dark:bg-[#131D31] dark:shadow-slate-950/70"
         >
           {/* User Identity */}
-          <div className="flex items-center gap-3 border-b border-[#EAF4FC] bg-[#F8FBFE] p-4">
+          <div className="flex items-center gap-3 border-b border-[#EAF4FC] bg-[#F8FBFE] p-4 dark:border-slate-700/70 dark:bg-slate-900/60">
             {safePhoto && !imgFailed ? (
               <img
                 src={safePhoto}
@@ -264,26 +264,26 @@ export function AuthProfileButton({
                 className="h-11 w-11 shrink-0 rounded-2xl border border-[#CFE5F7] object-cover"
               />
             ) : (
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E5F1FA] text-sm font-bold text-[#0369A1]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E5F1FA] text-sm font-bold text-[#0369A1] dark:bg-sky-500/20 dark:text-sky-300">
                 <UserIcon className="h-5 w-5" aria-hidden="true" />
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-[#0F2942]">
+              <p className="truncate text-sm font-bold text-[#0F2942] dark:text-white">
                 {displayName}
               </p>
               {user.email && (
-                <p className="truncate text-[11px] text-[#4F6E8C]">
+                <p className="truncate text-[11px] text-[#4F6E8C] dark:text-slate-400">
                   {user.email}
                 </p>
               )}
               <p
                 className={`mt-0.5 text-[11px] font-medium ${
                   syncStatus === 'error'
-                    ? 'text-[#DC2626]'
+                    ? 'text-[#DC2626] dark:text-red-400'
                     : syncStatus === 'syncing'
-                      ? 'text-[#0284C7]'
-                      : 'text-[#047857]'
+                      ? 'text-[#0284C7] dark:text-sky-300'
+                      : 'text-[#047857] dark:text-emerald-400'
                 }`}
               >
                 {syncStatus === 'syncing'
@@ -299,34 +299,34 @@ export function AuthProfileButton({
 
           {/* Sync Error Notice */}
           {syncError && (
-            <div className="mx-3.5 mt-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[11px] leading-relaxed text-[#991B1B]">
+            <div className="mx-3.5 mt-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[11px] leading-relaxed text-[#991B1B] dark:border-red-500/35 dark:bg-red-500/12 dark:text-red-300">
               {syncError}
             </div>
           )}
 
           {/* Progress Summary */}
           <div className="grid grid-cols-3 gap-2 p-3.5">
-            <div className="rounded-2xl bg-[#F4F9FD] px-2.5 py-2 text-center">
-              <p className="text-base font-bold text-[#0284C7] tabular-nums">
+            <div className="rounded-2xl bg-[#F4F9FD] px-2.5 py-2 text-center dark:bg-slate-800/75">
+              <p className="text-base font-bold text-[#0284C7] tabular-nums dark:text-sky-300">
                 {masteredCount}
               </p>
-              <p className="text-[10px] font-medium text-[#4F6E8C]">
+              <p className="text-[10px] font-medium text-[#4F6E8C] dark:text-slate-400">
                 Kotoba
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F4F9FD] px-2.5 py-2 text-center">
-              <p className="text-base font-bold text-[#0F2942] tabular-nums">
+            <div className="rounded-2xl bg-[#F4F9FD] px-2.5 py-2 text-center dark:bg-slate-800/75">
+              <p className="text-base font-bold text-[#0F2942] tabular-nums dark:text-slate-100">
                 {completedChaptersCount}
               </p>
-              <p className="text-[10px] font-medium text-[#4F6E8C]">
+              <p className="text-[10px] font-medium text-[#4F6E8C] dark:text-slate-400">
                 Bab Selesai
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F4F9FD] px-2.5 py-2 text-center">
-              <p className="text-base font-bold text-[#047857] tabular-nums">
+            <div className="rounded-2xl bg-[#F4F9FD] px-2.5 py-2 text-center dark:bg-slate-800/75">
+              <p className="text-base font-bold text-[#047857] tabular-nums dark:text-emerald-400">
                 {quizScores.length}
               </p>
-              <p className="text-[10px] font-medium text-[#4F6E8C]">
+              <p className="text-[10px] font-medium text-[#4F6E8C] dark:text-slate-400">
                 Skor Kuis
               </p>
             </div>
@@ -334,8 +334,8 @@ export function AuthProfileButton({
 
           {/* Recent Quiz Scores */}
           {recentScores.length > 0 && (
-            <div className="border-t border-[#EAF4FC] px-4 py-3">
-              <p className="mb-2 text-[11px] font-semibold text-[#4F6E8C]">
+            <div className="border-t border-[#EAF4FC] px-4 py-3 dark:border-slate-700/70">
+              <p className="mb-2 text-[11px] font-semibold text-[#4F6E8C] dark:text-slate-400">
                 Riwayat Kuis Terakhir
               </p>
               <ul className="space-y-1.5">
@@ -344,8 +344,8 @@ export function AuthProfileButton({
                     key={s.id}
                     className="flex items-center justify-between gap-2 text-xs"
                   >
-                    <span className="truncate text-[#294B6A]">{s.label}</span>
-                    <span className="shrink-0 font-bold text-[#0369A1] tabular-nums">
+                    <span className="truncate text-[#294B6A] dark:text-slate-300">{s.label}</span>
+                    <span className="shrink-0 font-bold text-[#0369A1] tabular-nums dark:text-sky-300">
                       {s.score} ({s.correctCount}/{s.total})
                     </span>
                   </li>
@@ -355,12 +355,12 @@ export function AuthProfileButton({
           )}
 
           {/* Actions */}
-          <div className="flex flex-col gap-2 border-t border-[#EAF4FC] bg-[#F8FBFE] p-3.5">
+          <div className="flex flex-col gap-2 border-t border-[#EAF4FC] bg-[#F8FBFE] p-3.5 dark:border-slate-700/70 dark:bg-slate-900/60">
             <button
               type="button"
               onClick={() => void onManualSync()}
               disabled={syncStatus === 'syncing'}
-              className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-[#CFE5F7] bg-white px-3 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC] disabled:opacity-50"
+              className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-[#CFE5F7] bg-white px-3 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC] disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${
@@ -374,7 +374,7 @@ export function AuthProfileButton({
               type="button"
               onClick={handleLogoutClick}
               disabled={signingOut}
-              className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] disabled:opacity-50"
+              className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] disabled:opacity-50 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
             >
               {signingOut ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

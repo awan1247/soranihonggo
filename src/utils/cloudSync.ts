@@ -6,6 +6,11 @@ import {
   normalizeStudyGoals,
   type StudyGoalsState,
 } from './studyGoals';
+import {
+  mergeMemoryStatusMaps,
+  sanitizeMemoryStatusMap,
+  type MemoryStatusMap,
+} from './memoryStatus';
 
 export interface QuizScoreRecord {
   id: string;
@@ -20,6 +25,7 @@ export interface QuizScoreRecord {
 
 export interface LocalProgressSnapshot {
   masteredIds: string[];
+  memoryStatusMap: MemoryStatusMap;
   completedChapters: number[];
   quizScores: QuizScoreRecord[];
   studyGoals: StudyGoalsState;
@@ -316,10 +322,24 @@ export function mergeLocalAndCloud(
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt))
     .slice(0, MAX_QUIZ_SCORES);
 
+  const memoryStatusMap = mergeMemoryStatusMaps(
+    local.memoryStatusMap,
+    cloud.memoryStatusMap,
+    preferCloud
+  );
+
+  // Keep masteredIds consistent with any 'mastered' entries in memoryStatusMap
+  const combinedMastered = new Set(masteredIds);
+  for (const [id, st] of Object.entries(memoryStatusMap)) {
+    if (st === 'mastered') combinedMastered.add(id);
+  }
+  const syncedMasteredIds = Array.from(combinedMastered).slice(0, MAX_MASTERED);
+
   const studyGoals = mergeStudyGoals(local.studyGoals, cloud.studyGoals, preferCloud);
 
   const merged: LocalProgressSnapshot = {
-    masteredIds,
+    masteredIds: syncedMasteredIds,
+    memoryStatusMap,
     completedChapters,
     quizScores,
     studyGoals,
@@ -333,8 +353,12 @@ export function mergeLocalAndCloud(
   const cloudMasteredSet = new Set(cloud.masteredIds);
   const cloudChapterSet = new Set(cloud.completedChapters);
   const cloudScoreSet = new Set(cloud.quizScores.map((s) => s.id));
+  const cloudHasAllMemory = Object.entries(local.memoryStatusMap).every(
+    ([id, st]) => cloud.memoryStatusMap[id] === st
+  );
   const cloudHasAll =
     local.masteredIds.every((id) => cloudMasteredSet.has(id)) &&
+    cloudHasAllMemory &&
     local.completedChapters.every((ch) => cloudChapterSet.has(ch)) &&
     local.quizScores.every((s) => cloudScoreSet.has(s.id)) &&
     local.studyGoals.dailyCounts.kotoba <= cloud.studyGoals.dailyCounts.kotoba &&
@@ -364,6 +388,7 @@ export async function fetchCloudProgress(
     const rawUpdatedAtMs = Number(data.updatedAtMs);
     return {
       masteredIds: sanitizeMasteredIds(data.masteredIds),
+      memoryStatusMap: sanitizeMemoryStatusMap(data.memoryStatusMap),
       completedChapters: sanitizeCompletedChapters(data.completedChapters),
       quizScores: sanitizeQuizScores(data.quizScores),
       studyGoals: sanitizeStudyGoals(data.studyGoals),
@@ -388,6 +413,7 @@ export async function saveCloudProgress(
     email: (user.email ?? '').slice(0, 120),
     photoURL: sanitizeSafeUrl(user.photoURL) ?? '',
     masteredIds: sanitizeMasteredIds(snapshot.masteredIds),
+    memoryStatusMap: sanitizeMemoryStatusMap(snapshot.memoryStatusMap),
     completedChapters: sanitizeCompletedChapters(snapshot.completedChapters),
     quizScores: sanitizeQuizScores(snapshot.quizScores),
     studyGoals: sanitizeStudyGoals(snapshot.studyGoals),

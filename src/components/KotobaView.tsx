@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Check,
   CheckCheck,
   ChevronLeft,
   ChevronRight,
@@ -13,6 +12,21 @@ import {
 } from 'lucide-react';
 import { MINNA_CHAPTER_LIST, MINNA_CHAPTERS } from '../data/minna';
 import type { KotobaItem, ModuleQuizQuestion } from '../types';
+import {
+  MEMORY_STATUS_META,
+  countMemoryStatuses,
+  getEffectiveMemoryStatus,
+  matchesMemoryStatusFilter,
+  type MemoryStatus,
+  type MemoryStatusFilter,
+  type MemoryStatusMap,
+} from '../utils/memoryStatus';
+import {
+  MemoryStatusBadge,
+  MemoryStatusButtons,
+  MemoryStatusFilterBar,
+  MemoryStatusSummaryStrip,
+} from './MemoryStatusControls';
 import { ModuleQuizPanel } from './ModuleQuizPanel';
 import { MultiChapterPicker } from './MultiChapterPicker';
 import { RubyText } from './RubyText';
@@ -36,6 +50,8 @@ interface KotobaViewProps {
   onSpeak: (text: string, id: string, rate?: number) => void;
   onStopAudio: () => void;
   masteredIds: string[];
+  memoryStatusMap?: MemoryStatusMap;
+  onSetMemoryStatus?: (id: string, status: MemoryStatus) => void;
   onToggleMastered: (id: string) => void;
   onQuizComplete?: (result: {
     module: 'kotoba';
@@ -67,6 +83,7 @@ function seededShuffle<T>(arr: T[], seed: number): T[] {
 
 function buildKotobaQuiz(
   items: TaggedKotoba[],
+  distractorPool: TaggedKotoba[],
   count: number | 'all',
   shuffleEnabled: boolean,
   seed: number
@@ -79,7 +96,7 @@ function buildKotobaQuiz(
   return picked.map((target, idx) => {
     const askReading = idx % 2 === 1 && Boolean(target.kanji);
     const others = seededShuffle(
-      items.filter((i) => i.id !== target.id),
+      distractorPool.filter((i) => i.id !== target.id),
       seed + idx * 17 + 3
     );
 
@@ -165,6 +182,8 @@ export function KotobaView({
   onSpeak,
   onStopAudio,
   masteredIds,
+  memoryStatusMap = {},
+  onSetMemoryStatus,
   onToggleMastered,
   onQuizComplete,
 }: KotobaViewProps) {
@@ -175,11 +194,14 @@ export function KotobaView({
   const [internalShuffleEnabled, setInternalShuffleEnabled] = useState(false);
   const [internalShuffleSeed, setInternalShuffleSeed] = useState(1);
   const [wordTypeFilter, setWordTypeFilter] = useState<string>('Semua');
+  const [statusFilter, setStatusFilter] = useState<MemoryStatusFilter>('all');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [quizMode, setQuizMode] = useState(initialQuizMode);
   const [quizLength, setQuizLength] = useState<number | 'all'>(10);
   const [quizSeed, setQuizSeed] = useState(1);
+  const [lastMarkedNote, setLastMarkedNote] = useState<string | null>(null);
+  const advanceTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (initialQuizMode && onConsumeInitialQuizMode) {
@@ -187,9 +209,17 @@ export function KotobaView({
     }
   }, [initialQuizMode, onConsumeInitialQuizMode]);
 
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
+    };
+  }, []);
+
   const selectedChapters = selectedChaptersProp ?? internalSelectedChapters;
   const shuffleEnabled = shuffleEnabledProp ?? internalShuffleEnabled;
   const shuffleSeed = shuffleSeedProp ?? internalShuffleSeed;
+
+  const masteredSet = useMemo(() => new Set(masteredIds), [masteredIds]);
 
   const chapterOptions = useMemo(
     () =>
@@ -220,6 +250,16 @@ export function KotobaView({
     return list;
   }, [selectedChapters]);
 
+  const statusCounts = useMemo(
+    () =>
+      countMemoryStatuses(
+        combinedItems.map((i) => i.id),
+        memoryStatusMap,
+        masteredIds
+      ),
+    [combinedItems, memoryStatusMap, masteredIds]
+  );
+
   const wordTypes = useMemo(() => {
     const unique = Array.from(new Set(combinedItems.map((i) => i.wordType)));
     return ['Semua', ...unique];
@@ -229,42 +269,48 @@ export function KotobaView({
     ? wordTypeFilter
     : 'Semua';
 
-  const deck = useMemo(() => {
-    const filtered =
+  const filteredItems = useMemo(() => {
+    const byType =
       effectiveWordType === 'Semua'
         ? combinedItems
         : combinedItems.filter((item) => item.wordType === effectiveWordType);
-    return shuffleEnabled ? seededShuffle(filtered, shuffleSeed) : filtered;
-  }, [combinedItems, effectiveWordType, shuffleEnabled, shuffleSeed]);
+    return byType.filter((item) =>
+      matchesMemoryStatusFilter(
+        item.id,
+        statusFilter,
+        memoryStatusMap,
+        masteredSet
+      )
+    );
+  }, [combinedItems, effectiveWordType, statusFilter, memoryStatusMap, masteredSet]);
+
+  const deck = useMemo(
+    () => (shuffleEnabled ? seededShuffle(filteredItems, shuffleSeed) : filteredItems),
+    [filteredItems, shuffleEnabled, shuffleSeed]
+  );
 
   const quizQuestions = useMemo(() => {
-    if (!quizMode || combinedItems.length === 0) return [];
-    const pool =
-      effectiveWordType === 'Semua' ? combinedItems : deck;
-    return buildKotobaQuiz(pool, quizLength, shuffleEnabled, quizSeed);
-  }, [
-    quizMode,
-    combinedItems,
-    effectiveWordType,
-    deck,
-    quizLength,
-    shuffleEnabled,
-    quizSeed,
-  ]);
+    if (!quizMode || filteredItems.length === 0) return [];
+    // Use combinedItems as distractorPool so filtered quizzes with 1-3 items still have 4 options
+    return buildKotobaQuiz(
+      filteredItems,
+      combinedItems.length >= 4 ? combinedItems : filteredItems,
+      quizLength,
+      shuffleEnabled,
+      quizSeed
+    );
+  }, [quizMode, filteredItems, combinedItems, quizLength, shuffleEnabled, quizSeed]);
 
   const safeIndex = deck.length > 0 ? Math.min(currentIndex, deck.length - 1) : 0;
   const currentCard = deck[safeIndex];
-  const isMastered = currentCard ? masteredIds.includes(currentCard.id) : false;
+  const currentStatus = currentCard
+    ? getEffectiveMemoryStatus(currentCard.id, memoryStatusMap, masteredSet)
+    : undefined;
 
   const totalSelectedItems = combinedItems.length;
-  const masteredInSelection = useMemo(
-    () => combinedItems.filter((item) => masteredIds.includes(item.id)).length,
-    [combinedItems, masteredIds]
-  );
-
   const progressPct =
     totalSelectedItems > 0
-      ? Math.round((masteredInSelection / totalSelectedItems) * 100)
+      ? Math.round((statusCounts.mastered / totalSelectedItems) * 100)
       : 0;
 
   const handleToggleChapter = (ch: number) => {
@@ -345,10 +391,41 @@ export function KotobaView({
   };
 
   const handleStartQuiz = () => {
-    if (combinedItems.length === 0) return;
+    if (filteredItems.length === 0) return;
     onStopAudio();
     setQuizSeed((s) => s + 1);
     setQuizMode(true);
+  };
+
+  const handleMarkStatusAndAdvance = (status: MemoryStatus) => {
+    if (!currentCard) return;
+    const cardLabel = currentCard.kanji ?? currentCard.kana;
+    if (onSetMemoryStatus) {
+      onSetMemoryStatus(currentCard.id, status);
+    } else if (status === 'mastered') {
+      onToggleMastered(currentCard.id);
+    }
+
+    setLastMarkedNote(`"${cardLabel}" ditandai ${MEMORY_STATUS_META[status].label}`);
+
+    if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
+    setIsFlipped(false);
+
+    // Auto-advance cleanly after saving status
+    const nextLength =
+      statusFilter === 'all' || statusFilter === status
+        ? deck.length
+        : Math.max(0, deck.length - 1);
+
+    advanceTimerRef.current = window.setTimeout(() => {
+      if (statusFilter === 'all' || statusFilter === status) {
+        if (deck.length > 1) {
+          setCurrentIndex((prev) => (prev >= deck.length - 1 ? 0 : prev + 1));
+        }
+      } else {
+        setCurrentIndex((prev) => (nextLength > 0 ? Math.min(prev, nextLength - 1) : 0));
+      }
+    }, 180);
   };
 
   const selectedLabel = useMemo(() => {
@@ -373,14 +450,14 @@ export function KotobaView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium text-[#0284C7]">
+          <p className="text-xs font-medium text-[#0284C7] dark:text-sky-300">
             Minna no Nihongo · Bab 1–50
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] dark:text-white sm:text-3xl">
             Kotoba
           </h1>
-          <p className="mt-1 text-sm text-[#4F6E8C]">
-            Pilih 1 bab, gabungkan beberapa bab sekaligus, atau acak seluruh kosakata untuk flashcard & kuis.
+          <p className="mt-1 text-sm text-[#4F6E8C] dark:text-slate-300">
+            Tandai status hafalan di bawah kartu, saring kosakata sulit dari multi-bab, dan latih dengan kuis.
           </p>
         </div>
 
@@ -388,10 +465,10 @@ export function KotobaView({
           <button
             type="button"
             onClick={onToggleFurigana}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 text-xs font-semibold transition-colors ${
               showFurigana
-                ? 'border border-[#CFE5F7] bg-[#E5F1FA] text-[#0369A1]'
-                : 'border border-[#CFE5F7] bg-white text-[#4F6E8C]'
+                ? 'border-[#CFE5F7] bg-[#E5F1FA] text-[#0369A1] dark:border-sky-500/40 dark:bg-sky-500/20 dark:text-sky-300'
+                : 'border-[#CFE5F7] bg-white text-[#4F6E8C] dark:border-slate-700 dark:bg-[#131D31] dark:text-slate-300'
             }`}
           >
             {showFurigana ? (
@@ -405,8 +482,9 @@ export function KotobaView({
           {combinedItems.length > 0 && (
             <button
               type="button"
+              disabled={!quizMode && filteredItems.length === 0}
               onClick={() => (quizMode ? setQuizMode(false) : handleStartQuiz())}
-              className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1]"
+              className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1] disabled:opacity-50"
             >
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               {quizMode ? 'Kembali ke Flashcard' : 'Kuis Kotoba'}
@@ -414,6 +492,21 @@ export function KotobaView({
           )}
         </div>
       </div>
+
+      {/* Top Mastery Status Summary Strip */}
+      {combinedItems.length > 0 && (
+        <MemoryStatusSummaryStrip
+          counts={statusCounts}
+          activeFilter={statusFilter}
+          onSelectFilter={(next) => {
+            setStatusFilter(next);
+            setCurrentIndex(0);
+            setIsFlipped(false);
+            setQuizSeed((s) => s + 1);
+          }}
+          itemUnitLabel="kosakata"
+        />
+      )}
 
       {/* Multi-Select Chapter Picker */}
       <MultiChapterPicker
@@ -430,12 +523,27 @@ export function KotobaView({
         itemUnitLabel="kosakata"
       />
 
+      {/* Memory Status Filter Bar */}
+      {combinedItems.length > 0 && (
+        <MemoryStatusFilterBar
+          value={statusFilter}
+          onChange={(next) => {
+            setStatusFilter(next);
+            setCurrentIndex(0);
+            setIsFlipped(false);
+            setQuizSeed((s) => s + 1);
+          }}
+          counts={statusCounts}
+          itemUnitLabel="kosakata"
+        />
+      )}
+
       {combinedItems.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[#9ACCF0] bg-white p-8 text-center">
-          <p className="text-base font-bold text-[#0F2942]">
+        <div className="rounded-3xl border border-dashed border-[#9ACCF0] bg-white p-8 text-center dark:border-slate-700 dark:bg-[#131D31]">
+          <p className="text-base font-bold text-[#0F2942] dark:text-white">
             Belum ada bab yang dipilih
           </p>
-          <p className="mt-1.5 text-sm text-[#4F6E8C]">
+          <p className="mt-1.5 text-sm text-[#4F6E8C] dark:text-slate-300">
             Centang minimal satu bab di atas untuk mulai membuka flashcard atau kuis kosakata.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -450,18 +558,49 @@ export function KotobaView({
             <button
               type="button"
               onClick={() => handleToggleChapter(1)}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#CFE5F7] bg-white px-4 text-xs font-semibold text-[#0369A1] hover:bg-[#EAF4FC]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#CFE5F7] bg-white px-4 text-xs font-semibold text-[#0369A1] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300"
             >
               Buka Bab 1
             </button>
           </div>
         </div>
+      ) : filteredItems.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-[#9ACCF0] bg-white p-8 text-center dark:border-slate-700 dark:bg-[#131D31]">
+          <p className="text-base font-bold text-[#0F2942] dark:text-white">
+            Tidak ada kosakata dengan status ini
+          </p>
+          <p className="mt-1.5 text-sm text-[#4F6E8C] dark:text-slate-300">
+            Belum ada kata yang ditandai{' '}
+            <strong className="text-[#0F2942] dark:text-white">
+              {statusFilter !== 'all' && statusFilter !== 'unmarked'
+                ? MEMORY_STATUS_META[statusFilter].label
+                : 'sesuai filter'}
+            </strong>{' '}
+            pada bab yang dipilih.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setStatusFilter('all');
+              setWordTypeFilter('Semua');
+            }}
+            className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-[#0284C7] px-5 text-xs font-semibold text-white hover:bg-[#0369A1]"
+          >
+            Tampilkan Semua Status
+          </button>
+        </div>
       ) : quizMode ? (
         <div className="space-y-4">
           {/* Quiz Length Control */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CFE5F7] bg-white px-4 py-3">
-            <p className="text-xs font-medium text-[#4F6E8C]">
-              Cakupan: <strong className="text-[#0F2942]">{selectedLabel}</strong>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CFE5F7] bg-white px-4 py-3 dark:border-slate-700/80 dark:bg-[#131D31]">
+            <p className="text-xs font-medium text-[#4F6E8C] dark:text-slate-300">
+              Cakupan:{' '}
+              <strong className="text-[#0F2942] dark:text-white">
+                {selectedLabel}
+              </strong>
+              {statusFilter !== 'all' && statusFilter !== 'unmarked'
+                ? ` · ${MEMORY_STATUS_META[statusFilter].label}`
+                : ''}
               {effectiveWordType !== 'Semua' ? ` · ${effectiveWordType}` : ''}
               {shuffleEnabled ? ' · Urutan diacak' : ' · Urutan bab'}
             </p>
@@ -480,7 +619,7 @@ export function KotobaView({
                     className={`min-h-[34px] rounded-lg px-3 text-xs font-semibold transition-colors ${
                       active
                         ? 'bg-[#0284C7] text-white'
-                        : 'border border-[#CFE5F7] bg-[#F8FBFE] text-[#294B6A] hover:bg-[#EAF4FC]'
+                        : 'border border-[#CFE5F7] bg-[#F8FBFE] text-[#294B6A] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     {opt.label}
@@ -521,7 +660,7 @@ export function KotobaView({
         </div>
       ) : (
         <>
-          {/* Filter by word type + mastery summary */}
+          {/* Filter by word type + mastery progress */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div
               className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
@@ -544,7 +683,7 @@ export function KotobaView({
                     className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
                       active
                         ? 'bg-[#0284C7] text-white'
-                        : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC]'
+                        : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-[#131D31] dark:text-slate-200 dark:hover:bg-slate-800'
                     }`}
                   >
                     {type}
@@ -553,19 +692,19 @@ export function KotobaView({
               })}
             </div>
 
-            <div className="flex shrink-0 items-center gap-3 text-xs text-[#4F6E8C] tabular-nums">
+            <div className="flex shrink-0 items-center gap-3 text-xs text-[#4F6E8C] tabular-nums dark:text-slate-300">
               <span>
                 Hafal:{' '}
-                <strong className="font-semibold text-[#0F2942]">
-                  {masteredInSelection}/{totalSelectedItems}
+                <strong className="font-semibold text-[#0F2942] dark:text-white">
+                  {statusCounts.mastered}/{totalSelectedItems}
                 </strong>
               </span>
               <div
-                className="h-2 w-24 overflow-hidden rounded-full bg-[#DCECF8]"
+                className="h-2 w-24 overflow-hidden rounded-full bg-[#DCECF8] dark:bg-slate-800"
                 aria-hidden="true"
               >
                 <div
-                  className="h-full rounded-full bg-[#0284C7] transition-all duration-300"
+                  className="h-full rounded-full bg-emerald-500 transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
@@ -573,17 +712,17 @@ export function KotobaView({
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-            {/* Flashcard */}
+            {/* 3D Flip Flashcard */}
             <div className="space-y-4 lg:col-span-7">
               {currentCard && (
                 <>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4F6E8C] tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4F6E8C] tabular-nums dark:text-slate-300">
                     <span>
                       Bab {currentCard.chapter} · Kartu {safeIndex + 1} dari{' '}
                       {deck.length} · {currentCard.wordType}
                     </span>
-                    <span className="text-[11px] font-medium text-[#0284C7]">
-                      {shuffleEnabled ? 'Urutan acak aktif' : 'Urutan bab'}
+                    <span className="text-[11px] font-medium text-[#0284C7] dark:text-sky-300">
+                      {lastMarkedNote ?? (shuffleEnabled ? 'Urutan acak aktif' : 'Urutan bab')}
                     </span>
                   </div>
 
@@ -598,17 +737,20 @@ export function KotobaView({
                           setIsFlipped((prev) => !prev);
                         }
                       }}
-                      className={`card-flip-inner relative min-h-[330px] w-full cursor-pointer rounded-3xl transition-transform duration-500 transform-style-preserve-3d focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0284C7] sm:min-h-[360px] ${
+                      className={`card-flip-inner relative min-h-[330px] w-full cursor-pointer rounded-3xl transform-style-preserve-3d focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0284C7] sm:min-h-[360px] ${
                         isFlipped ? 'rotate-y-180' : ''
                       }`}
                     >
                       {/* FRONT */}
-                      <div className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#CFE5F7] bg-white p-6 shadow-sm shadow-[#0284C7]/5 sm:p-8">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-[#4F6E8C]">
-                            Bab {currentCard.chapter} ·{' '}
-                            {currentCard.kanji ? 'Kanji & Kana' : 'Kana'}
-                          </span>
+                      <div className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#CFE5F7] bg-white p-6 shadow-md shadow-[#0284C7]/8 dark:border-slate-700/80 dark:bg-[#131D31] dark:shadow-slate-950/60 sm:p-8">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="text-xs font-medium text-[#4F6E8C] dark:text-slate-400">
+                              Bab {currentCard.chapter} ·{' '}
+                              {currentCard.kanji ? 'Kanji & Kana' : 'Kana'}
+                            </span>
+                            <MemoryStatusBadge status={currentStatus} />
+                          </div>
                           <button
                             type="button"
                             onClick={(e) => {
@@ -618,10 +760,10 @@ export function KotobaView({
                                 : onSpeak(currentCard.kana, wordAudioId);
                             }}
                             aria-label={`Putar audio ${currentCard.kana}`}
-                            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors ${
+                            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
                               isWordPlaying
                                 ? 'bg-[#0284C7] text-white'
-                                : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8]'
+                                : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8] dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30'
                             }`}
                           >
                             {isWordPlaying ? (
@@ -640,39 +782,36 @@ export function KotobaView({
                           {currentCard.kanji ? (
                             <>
                               {showFurigana && (
-                                <p className="font-jp mb-1 text-lg font-medium text-[#0284C7]">
+                                <p className="font-jp mb-1 text-lg font-medium text-[#0284C7] dark:text-sky-300">
                                   {currentCard.kana}
                                 </p>
                               )}
-                              <p className="font-jp text-4xl font-bold tracking-wide text-[#0F2942] sm:text-5xl">
+                              <p className="font-jp text-4xl font-bold tracking-wide text-[#0F2942] dark:text-white sm:text-5xl">
                                 {currentCard.kanji}
                               </p>
                             </>
                           ) : (
-                            <p className="font-jp text-3xl font-bold tracking-wide text-[#0F2942] sm:text-5xl">
+                            <p className="font-jp text-3xl font-bold tracking-wide text-[#0F2942] dark:text-white sm:text-5xl">
                               {currentCard.kana}
-                            </p>
-                          )}
-                          {isMastered && (
-                            <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#059669]">
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                              Sudah hafal
                             </p>
                           )}
                         </div>
 
-                        <div className="flex items-center justify-center gap-2 text-xs text-[#4F6E8C]">
+                        <div className="flex items-center justify-center gap-2 text-xs text-[#4F6E8C] dark:text-slate-400">
                           <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Ketuk kartu untuk melihat arti & contoh</span>
+                          <span>Ketuk kartu untuk membalik & melihat arti</span>
                         </div>
                       </div>
 
                       {/* BACK */}
-                      <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#9ACCF0] bg-[#EAF4FC] p-6 shadow-sm shadow-[#0284C7]/10 sm:p-8">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-[#0369A1]">
-                            Bab {currentCard.chapter} · Arti & Contoh Kalimat
-                          </span>
+                      <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#9ACCF0] bg-[#EAF4FC] p-6 shadow-md shadow-[#0284C7]/12 dark:border-sky-500/40 dark:bg-[#16223D] dark:shadow-slate-950/70 sm:p-8">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="text-xs font-medium text-[#0369A1] dark:text-sky-300">
+                              Bab {currentCard.chapter} · Arti & Contoh
+                            </span>
+                            <MemoryStatusBadge status={currentStatus} />
+                          </div>
                           <button
                             type="button"
                             onClick={(e) => {
@@ -682,10 +821,10 @@ export function KotobaView({
                                 : onSpeak(currentCard.kana, wordAudioId);
                             }}
                             aria-label={`Putar pelafalan ${currentCard.kana}`}
-                            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-xs font-semibold transition-colors ${
+                            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
                               isWordPlaying
                                 ? 'bg-[#0369A1] text-white'
-                                : 'bg-white text-[#0369A1] hover:bg-[#F4F9FD]'
+                                : 'bg-white text-[#0369A1] hover:bg-[#F4F9FD] dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700'
                             }`}
                           >
                             {isWordPlaying ? (
@@ -703,32 +842,32 @@ export function KotobaView({
                         <div className="my-auto space-y-2.5 py-3 text-center">
                           <div>
                             {currentCard.kanji && showFurigana && (
-                              <p className="font-jp text-base font-medium text-[#0284C7]">
+                              <p className="font-jp text-base font-medium text-[#0284C7] dark:text-sky-300">
                                 {currentCard.kana}
                               </p>
                             )}
-                            <p className="font-jp text-2xl font-bold text-[#0F2942] sm:text-3xl">
+                            <p className="font-jp text-2xl font-bold text-[#0F2942] dark:text-white sm:text-3xl">
                               {currentCard.kanji ?? currentCard.kana}
                             </p>
-                            <p className="mt-0.5 text-xs font-medium text-[#4F6E8C]">
+                            <p className="mt-0.5 text-xs font-medium text-[#4F6E8C] dark:text-slate-300">
                               {currentCard.romaji}
                             </p>
                           </div>
 
-                          <p className="text-lg font-bold text-[#0F2942] sm:text-xl">
+                          <p className="text-lg font-bold text-[#0F2942] dark:text-white sm:text-xl">
                             {currentCard.meaning}
                           </p>
 
-                          <div className="mx-auto mt-3 max-w-md rounded-2xl bg-white/95 px-4 py-3 text-left">
+                          <div className="mx-auto mt-3 max-w-md rounded-2xl bg-white/95 px-4 py-3 text-left dark:bg-slate-900/75">
                             <div className="flex items-start justify-between gap-2">
                               <div className="space-y-1">
-                                <p className="text-base leading-loose text-[#0F2942]">
+                                <p className="font-jp text-base leading-loose text-[#0F2942] dark:text-slate-100">
                                   <RubyText
                                     segments={currentCard.exampleSegments}
                                     showFurigana={showFurigana}
                                   />
                                 </p>
-                                <p className="text-xs text-[#4F6E8C]">
+                                <p className="text-xs text-[#4F6E8C] dark:text-slate-400">
                                   {currentCard.exampleId}
                                 </p>
                               </div>
@@ -748,7 +887,7 @@ export function KotobaView({
                                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
                                   isExamplePlaying
                                     ? 'bg-[#0284C7] text-white'
-                                    : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8]'
+                                    : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8] dark:bg-sky-500/20 dark:text-sky-300'
                                 }`}
                               >
                                 {isExamplePlaying ? (
@@ -764,7 +903,7 @@ export function KotobaView({
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-center gap-2 text-xs text-[#0369A1]">
+                        <div className="flex items-center justify-center gap-2 text-xs text-[#0369A1] dark:text-sky-300">
                           <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Ketuk kartu untuk kembali ke depan</span>
                         </div>
@@ -772,7 +911,18 @@ export function KotobaView({
                     </div>
                   </div>
 
-                  {/* Controls */}
+                  {/* 4-Level Memory Status Buttons */}
+                  <div className="space-y-2 rounded-2xl border border-[#CFE5F7] bg-white p-3.5 dark:border-slate-700/80 dark:bg-[#131D31]">
+                    <p className="text-[11px] font-medium text-[#4F6E8C] dark:text-slate-400">
+                      Tandai tingkat penguasaan (otomatis lanjut ke kartu berikutnya):
+                    </p>
+                    <MemoryStatusButtons
+                      currentStatus={currentStatus}
+                      onSelect={handleMarkStatusAndAdvance}
+                    />
+                  </div>
+
+                  {/* Prev / Next Navigation */}
                   <div className="flex items-center justify-between gap-3">
                     <button
                       type="button"
@@ -782,23 +932,10 @@ export function KotobaView({
                           prev <= 0 ? deck.length - 1 : prev - 1
                         );
                       }}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-4 text-sm font-medium text-[#0F2942] hover:bg-[#EAF4FC]"
+                      className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-4 text-sm font-medium text-[#0F2942] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-[#131D31] dark:text-slate-100 dark:hover:bg-slate-800"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                      <span className="hidden sm:inline">Sebelumnya</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onToggleMastered(currentCard.id)}
-                      className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors ${
-                        isMastered
-                          ? 'border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
-                          : 'bg-[#0284C7] text-white hover:bg-[#0369A1]'
-                      }`}
-                    >
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                      {isMastered ? 'Sudah Hafal' : 'Tandai Hafal'}
+                      <span>Sebelumnya</span>
                     </button>
 
                     <button
@@ -809,9 +946,9 @@ export function KotobaView({
                           prev >= deck.length - 1 ? 0 : prev + 1
                         );
                       }}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-4 text-sm font-medium text-[#0F2942] hover:bg-[#EAF4FC]"
+                      className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#CFE5F7] bg-white px-4 text-sm font-medium text-[#0F2942] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-[#131D31] dark:text-slate-100 dark:hover:bg-slate-800"
                     >
-                      <span className="hidden sm:inline">Berikutnya</span>
+                      <span>Berikutnya</span>
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
@@ -820,21 +957,25 @@ export function KotobaView({
             </div>
 
             {/* Word list */}
-            <div className="rounded-3xl border border-[#CFE5F7] bg-white p-4 sm:p-5 lg:col-span-5">
+            <div className="rounded-3xl border border-[#CFE5F7] bg-white p-4 dark:border-slate-700/80 dark:bg-[#131D31] sm:p-5 lg:col-span-5">
               <div className="mb-3 flex items-center justify-between px-1">
-                <h2 className="text-sm font-semibold text-[#0F2942]">
+                <h2 className="text-sm font-semibold text-[#0F2942] dark:text-white">
                   Daftar Kosakata ({deck.length})
                 </h2>
-                <span className="text-xs text-[#4F6E8C]">
+                <span className="text-xs text-[#4F6E8C] dark:text-slate-400">
                   {selectedChapters.length > 1
                     ? `${selectedChapters.length} bab gabungan`
                     : selectedLabel}
                 </span>
               </div>
-              <ul className="max-h-[440px] divide-y divide-[#EAF4FC] overflow-y-auto pr-1">
+              <ul className="max-h-[480px] divide-y divide-[#EAF4FC] overflow-y-auto pr-1 dark:divide-slate-800">
                 {deck.map((item, idx) => {
                   const selected = idx === safeIndex;
-                  const mastered = masteredIds.includes(item.id);
+                  const itemStatus = getEffectiveMemoryStatus(
+                    item.id,
+                    memoryStatusMap,
+                    masteredSet
+                  );
                   const listAudioId = `kotoba-list-${item.id}`;
                   const playing = activeAudioId === listAudioId;
 
@@ -846,10 +987,10 @@ export function KotobaView({
                           setCurrentIndex(idx);
                           setIsFlipped(false);
                         }}
-                        className={`flex min-h-[52px] flex-1 items-center justify-between rounded-xl px-3 py-2 text-left transition-colors ${
+                        className={`flex min-h-[52px] flex-1 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors ${
                           selected
-                            ? 'bg-[#EAF4FC] text-[#0F2942]'
-                            : 'text-[#0F2942] hover:bg-[#F4F9FD]'
+                            ? 'bg-[#EAF4FC] text-[#0F2942] dark:bg-sky-500/20 dark:text-white'
+                            : 'text-[#0F2942] hover:bg-[#F4F9FD] dark:text-slate-100 dark:hover:bg-slate-800/70'
                         }`}
                       >
                         <div className="min-w-0">
@@ -858,22 +999,19 @@ export function KotobaView({
                               {item.kanji ?? item.kana}
                             </span>
                             {item.kanji && showFurigana && (
-                              <span className="font-jp text-xs text-[#0284C7]">
+                              <span className="font-jp text-xs text-[#0284C7] dark:text-sky-300">
                                 {item.kana}
                               </span>
                             )}
                           </div>
-                          <p className="truncate text-xs text-[#4F6E8C]">
+                          <p className="truncate text-xs text-[#4F6E8C] dark:text-slate-400">
                             {selectedChapters.length > 1
                               ? `Bab ${item.chapter} · ${item.meaning}`
                               : item.meaning}
                           </p>
                         </div>
-                        {mastered && (
-                          <Check
-                            className="ml-2 h-3.5 w-3.5 shrink-0 text-[#059669]"
-                            aria-hidden="true"
-                          />
+                        {itemStatus && (
+                          <MemoryStatusBadge status={itemStatus} showLabel={false} />
                         )}
                       </button>
                       <button
@@ -887,7 +1025,7 @@ export function KotobaView({
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
                           playing
                             ? 'bg-[#0284C7] text-white'
-                            : 'text-[#0284C7] hover:bg-[#EAF4FC]'
+                            : 'text-[#0284C7] hover:bg-[#EAF4FC] dark:text-sky-300 dark:hover:bg-slate-800'
                         }`}
                       >
                         {playing ? (

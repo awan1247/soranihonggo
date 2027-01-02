@@ -32,13 +32,13 @@ export function PartikelView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium text-[#0284C7]">
+          <p className="text-xs font-medium text-[#0284C7] dark:text-sky-400">
             Panduan Partikel (助詞) · {PARTIKEL_DATA.length} Partikel Dasar
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl dark:text-slate-100">
             Partikel (Joshi)
           </h1>
-          <p className="mt-1 text-sm text-[#4F6E8C]">
+          <p className="mt-1 text-sm text-[#4F6E8C] dark:text-slate-400">
             Fungsi utama, struktur penggunaan, perbandingan partikel yang mirip, serta contoh kalimat ber-audio.
           </p>
         </div>
@@ -49,8 +49,8 @@ export function PartikelView({
             onClick={onToggleFurigana}
             className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors ${
               showFurigana
-                ? 'border border-[#CFE5F7] bg-[#E5F1FA] text-[#0369A1]'
-                : 'border border-[#CFE5F7] bg-white text-[#4F6E8C]'
+                ? 'border border-[#CFE5F7] bg-[#E5F1FA] text-[#0369A1] dark:border-sky-500/40 dark:bg-sky-950/50 dark:text-sky-300'
+                : 'border border-[#CFE5F7] bg-white text-[#4F6E8C] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
             }`}
           >
             {showFurigana ? (
@@ -67,7 +67,7 @@ export function PartikelView({
               onStopAudio();
               setQuizMode((prev) => !prev);
             }}
-            className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1]"
+            className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1] dark:bg-sky-600 dark:hover:bg-sky-500"
           >
             <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
             {quizMode ? 'Kembali ke Materi' : 'Kuis Partikel'}
@@ -101,8 +101,8 @@ export function PartikelView({
               onClick={() => setSelectedId('all')}
               className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors ${
                 selectedId === 'all'
-                  ? 'bg-[#0284C7] text-white'
-                  : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC]'
+                  ? 'bg-[#0284C7] text-white dark:bg-sky-600'
+                  : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-300 dark:hover:bg-slate-800'
               }`}
             >
               Semua ({PARTIKEL_DATA.length})
@@ -118,8 +118,8 @@ export function PartikelView({
                   onClick={() => setSelectedId(p.id)}
                   className={`font-jp min-h-[40px] min-w-[44px] shrink-0 whitespace-nowrap rounded-xl px-3 text-sm font-bold transition-colors ${
                     active
-                      ? 'bg-[#0284C7] text-white'
-                      : 'border border-[#CFE5F7] bg-white text-[#0F2942] hover:bg-[#EAF4FC]'
+                      ? 'bg-[#0284C7] text-white dark:bg-sky-600'
+                      : 'border border-[#CFE5F7] bg-white text-[#0F2942] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {p.particle}
@@ -133,50 +133,52 @@ export function PartikelView({
             {visibleEntries.map((item) => (
               <article
                 key={item.id}
-                className="flex flex-col rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 sm:p-6"
+                className="flex flex-col rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none"
               >
                 <div className="flex items-start gap-4">
-                  <div className="font-jp flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EAF4FC] text-3xl font-bold text-[#0284C7]">
+                  <div className="font-jp flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EAF4FC] text-3xl font-bold text-[#0284C7] dark:bg-sky-500/20 dark:text-sky-300">
                     {item.particle}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-[#4F6E8C]">
-                      Dibaca: <strong className="text-[#0F2942]">{item.romaji}</strong>
+                    <p className="text-xs font-medium text-[#4F6E8C] dark:text-slate-400">
+                      Dibaca: <strong className="text-[#0F2942] dark:text-slate-100">{item.romaji}</strong>
                     </p>
-                    <h2 className="mt-0.5 text-lg font-bold text-[#0F2942]">
+                    <h2 className="mt-0.5 text-lg font-bold text-[#0F2942] dark:text-slate-100">
                       {item.shortRole}
                     </h2>
                   </div>
                 </div>
 
                 {/* Formula */}
-                <div className="mt-4 rounded-2xl bg-[#EAF4FC] px-4 py-2.5">
-                  <p className="text-xs font-medium text-[#0369A1]">Struktur / Rumus</p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#0F2942]">
+                <div className="mt-4 rounded-2xl bg-[#EAF4FC] px-4 py-2.5 dark:bg-sky-950/35">
+                  <p className="text-xs font-medium text-[#0369A1] dark:text-sky-400">
+                    Struktur / Rumus
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-[#0F2942] dark:text-slate-100">
                     {item.formula}
                   </p>
                 </div>
 
                 {/* Function Detail */}
-                <p className="mt-4 text-sm leading-relaxed text-[#294B6A]">
+                <p className="mt-4 text-sm leading-relaxed text-[#294B6A] dark:text-slate-300">
                   {item.functionDetail}
                 </p>
 
                 {/* Comparison Note if present */}
                 {item.comparison && (
-                  <div className="mt-4 rounded-2xl border border-[#CFE5F7] bg-[#F4F9FD] px-4 py-3">
-                    <p className="text-xs font-bold text-[#0369A1]">
+                  <div className="mt-4 rounded-2xl border border-[#CFE5F7] bg-[#F4F9FD] px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60">
+                    <p className="text-xs font-bold text-[#0369A1] dark:text-sky-300">
                       {item.comparison.title}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#294B6A]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#294B6A] dark:text-slate-300">
                       {item.comparison.note}
                     </p>
                   </div>
                 )}
 
                 {/* Examples */}
-                <div className="mt-5 space-y-2.5 border-t border-[#EAF4FC] pt-4">
-                  <p className="text-xs font-semibold text-[#4F6E8C]">
+                <div className="mt-5 space-y-2.5 border-t border-[#EAF4FC] pt-4 dark:border-slate-800">
+                  <p className="text-xs font-semibold text-[#4F6E8C] dark:text-slate-400">
                     Contoh Kalimat
                   </p>
                   {item.examples.map((ex, idx) => {
@@ -185,17 +187,19 @@ export function PartikelView({
                     return (
                       <div
                         key={audioId}
-                        className="flex items-start justify-between gap-3 rounded-2xl bg-[#F8FBFE] p-3.5"
+                        className="flex items-start justify-between gap-3 rounded-2xl bg-[#F8FBFE] p-3.5 dark:bg-slate-800/70"
                       >
                         <div className="min-w-0 space-y-1">
-                          <p className="text-base leading-loose text-[#0F2942] sm:text-lg">
+                          <p className="text-base leading-loose text-[#0F2942] sm:text-lg dark:text-slate-100">
                             <RubyText
                               segments={ex.segments}
                               showFurigana={showFurigana}
                             />
                           </p>
-                          <p className="text-xs text-[#4F6E8C]">{ex.romaji}</p>
-                          <p className="text-xs font-medium text-[#294B6A] sm:text-sm">
+                          <p className="text-xs text-[#4F6E8C] dark:text-slate-400">
+                            {ex.romaji}
+                          </p>
+                          <p className="text-xs font-medium text-[#294B6A] sm:text-sm dark:text-slate-300">
                             {ex.meaning}
                           </p>
                         </div>
@@ -209,8 +213,8 @@ export function PartikelView({
                           aria-label={`Putar kalimat ${ex.meaning}`}
                           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
                             playing
-                              ? 'bg-[#0284C7] text-white'
-                              : 'border border-[#CFE5F7] bg-white text-[#0284C7] hover:bg-[#EAF4FC]'
+                              ? 'bg-[#0284C7] text-white dark:bg-sky-600'
+                              : 'border border-[#CFE5F7] bg-white text-[#0284C7] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-900 dark:text-sky-400 dark:hover:bg-slate-700'
                           }`}
                         >
                           {playing ? (

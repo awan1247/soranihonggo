@@ -110,25 +110,25 @@ export function MinnaHubView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium text-[#0284C7]">
+          <p className="text-xs font-medium text-[#0284C7] dark:text-sky-400">
             Kurikulum Utama · 50 Bab Lengkap
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl dark:text-slate-100">
             Minna no Nihongo
           </h1>
-          <p className="mt-1 text-sm text-[#4F6E8C]">
+          <p className="mt-1 text-sm text-[#4F6E8C] dark:text-slate-400">
             Pilih satu bab untuk belajar Kotoba, Bunpou, Kaiwa, Choukai, dan Dokkai, atau gabungkan beberapa bab untuk Flashcard dan Kuis.
           </p>
         </div>
 
-        <div className="inline-flex shrink-0 rounded-2xl bg-[#E5F1FA] p-1">
+        <div className="inline-flex shrink-0 rounded-2xl bg-[#E5F1FA] p-1 dark:bg-slate-800/80">
           <button
             type="button"
             onClick={() => setViewMode('list')}
             className={`min-h-[40px] whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors ${
               viewMode === 'list'
-                ? 'bg-white text-[#0369A1] shadow-sm'
-                : 'text-[#4F6E8C] hover:text-[#0F2942]'
+                ? 'bg-white text-[#0369A1] shadow-sm dark:bg-slate-900 dark:text-sky-300'
+                : 'text-[#4F6E8C] hover:text-[#0F2942] dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             Daftar Bab
@@ -138,8 +138,8 @@ export function MinnaHubView({
             onClick={() => setViewMode('multi')}
             className={`min-h-[40px] whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors ${
               viewMode === 'multi'
-                ? 'bg-white text-[#0369A1] shadow-sm'
-                : 'text-[#4F6E8C] hover:text-[#0F2942]'
+                ? 'bg-white text-[#0369A1] shadow-sm dark:bg-slate-900 dark:text-sky-300'
+                : 'text-[#4F6E8C] hover:text-[#0F2942] dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             Multi-Select Bab
@@ -171,12 +171,12 @@ export function MinnaHubView({
             itemUnitLabel="kosakata"
           />
 
-          <div className="flex flex-col gap-3 rounded-3xl border border-[#CFE5F7] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-3xl border border-[#CFE5F7] bg-white p-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700/70 dark:bg-slate-900/80">
             <div>
-              <p className="text-sm font-bold text-[#0F2942]">
+              <p className="text-sm font-bold text-[#0F2942] dark:text-slate-100">
                 Siap latihan gabungan?
               </p>
-              <p className="mt-0.5 text-xs text-[#4F6E8C] tabular-nums">
+              <p className="mt-0.5 text-xs text-[#4F6E8C] tabular-nums dark:text-slate-400">
                 {selectedChapters.length > 0
                   ? `${selectedChapters.length} bab dipilih · ${totalSelectedItems} kosakata siap dibuka`
                   : 'Centang minimal satu bab di atas terlebih dahulu.'}
@@ -188,7 +188,7 @@ export function MinnaHubView({
                 type="button"
                 disabled={selectedChapters.length === 0}
                 onClick={() => onLaunchMultiKotoba('flashcard')}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#CFE5F7] bg-[#F4F9FD] px-4 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#CFE5F7] bg-[#F4F9FD] px-4 text-xs font-semibold text-[#0369A1] transition-colors hover:bg-[#EAF4FC] disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700"
               >
                 <Layers className="h-4 w-4" aria-hidden="true" />
                 Mulai Flashcard
@@ -197,7 +197,7 @@ export function MinnaHubView({
                 type="button"
                 disabled={selectedChapters.length === 0}
                 onClick={() => onLaunchMultiKotoba('quiz')}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0284C7] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-sky-600 dark:hover:bg-sky-500"
               >
                 <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
                 Mulai Kuis Kotoba
@@ -208,16 +208,16 @@ export function MinnaHubView({
       ) : (
         <div className="space-y-4">
           {/* Quick Multi-Select Promo Bar */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-[#CFE5F7] bg-[#EAF4FC]/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#CFE5F7] bg-[#EAF4FC]/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-sky-500/30 dark:bg-sky-950/30">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#0284C7]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#0284C7] dark:bg-slate-900 dark:text-sky-400">
                 <Layers className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <p className="text-xs font-bold text-[#0F2942]">
+                <p className="text-xs font-bold text-[#0F2942] dark:text-slate-100">
                   Ingin gabungkan beberapa bab sekaligus?
                 </p>
-                <p className="text-xs text-[#4F6E8C]">
+                <p className="text-xs text-[#4F6E8C] dark:text-slate-300">
                   Gunakan mode Multi-Select Bab untuk Flashcard & Kuis Kotoba lintas bab.
                 </p>
               </div>
@@ -225,7 +225,7 @@ export function MinnaHubView({
             <button
               type="button"
               onClick={() => setViewMode('multi')}
-              className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0284C7] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1]"
+              className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0284C7] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#0369A1] dark:bg-sky-600 dark:hover:bg-sky-500"
             >
               Buka Multi-Select
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -253,8 +253,8 @@ export function MinnaHubView({
                     }}
                     className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-xl px-3 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-[#0284C7] text-white'
-                        : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC]'
+                        ? 'bg-[#0284C7] text-white dark:bg-sky-600'
+                        : 'border border-[#CFE5F7] bg-white text-[#294B6A] hover:bg-[#EAF4FC] dark:border-slate-700/80 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-800'
                     }`}
                   >
                     {range.label}
@@ -265,7 +265,7 @@ export function MinnaHubView({
 
             <div className="relative w-full lg:w-64">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4F6E8C]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4F6E8C] dark:text-slate-400"
                 aria-hidden="true"
               />
               <input
@@ -274,18 +274,18 @@ export function MinnaHubView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari bab atau topik..."
                 aria-label="Cari bab Minna no Nihongo"
-                className="min-h-[40px] w-full rounded-xl border border-[#CFE5F7] bg-white pl-9 pr-3 text-xs text-[#0F2942] placeholder:text-[#6B87A3] focus:border-[#0284C7] focus:outline-none"
+                className="min-h-[40px] w-full rounded-xl border border-[#CFE5F7] bg-white pl-9 pr-3 text-xs text-[#0F2942] placeholder:text-[#6B87A3] focus:border-[#0284C7] focus:outline-none dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-500"
               />
             </div>
           </div>
 
           {/* Chapter Grid */}
           {filteredChapters.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-[#9ACCF0] bg-white p-8 text-center">
-              <p className="text-sm font-bold text-[#0F2942]">
+            <div className="rounded-3xl border border-dashed border-[#9ACCF0] bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900/60">
+              <p className="text-sm font-bold text-[#0F2942] dark:text-slate-100">
                 Bab tidak ditemukan
               </p>
-              <p className="mt-1 text-xs text-[#4F6E8C]">
+              <p className="mt-1 text-xs text-[#4F6E8C] dark:text-slate-400">
                 Coba kata kunci lain seperti nomor bab atau topik tata bahasa.
               </p>
             </div>
@@ -304,39 +304,41 @@ export function MinnaHubView({
                     key={meta.chapter}
                     type="button"
                     onClick={() => onOpenChapter(meta.chapter, 'kotoba')}
-                    className={`group flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#0284C7]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7] ${
+                    className={`group flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#0284C7]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7] dark:hover:shadow-sky-900/30 ${
                       isActive
-                        ? 'border-[#0284C7] bg-[#EAF4FC]/70'
-                        : 'border-[#CFE5F7] bg-white hover:border-[#55AFE6]'
+                        ? 'border-[#0284C7] bg-[#EAF4FC]/70 dark:border-sky-500/70 dark:bg-sky-950/35'
+                        : 'border-[#CFE5F7] bg-white hover:border-[#55AFE6] dark:border-slate-700/70 dark:bg-slate-900/80 dark:hover:border-sky-500/50'
                     }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-xs font-bold text-[#0284C7] tabular-nums">
+                        <span className="text-xs font-bold text-[#0284C7] tabular-nums dark:text-sky-400">
                           Bab {meta.chapter}
                           {isActive ? ' · Terakhir dibuka' : ''}
                         </span>
                         <BookOpen
-                          className="h-4 w-4 shrink-0 text-[#9ACCF0] transition-colors group-hover:text-[#0284C7]"
+                          className="h-4 w-4 shrink-0 text-[#9ACCF0] transition-colors group-hover:text-[#0284C7] dark:text-slate-600 dark:group-hover:text-sky-400"
                           aria-hidden="true"
                         />
                       </div>
 
-                      <h2 className="mt-1.5 text-sm font-bold leading-snug text-[#0F2942]">
+                      <h2 className="mt-1.5 text-sm font-bold leading-snug text-[#0F2942] dark:text-slate-100">
                         {ch.title}
                       </h2>
-                      <p className="font-jp mt-1 text-xs text-[#4F6E8C]">
+                      <p className="font-jp mt-1 text-xs text-[#4F6E8C] dark:text-slate-400">
                         {ch.themeJa}
                       </p>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#E5F1FA] pt-2.5 text-[11px] text-[#4F6E8C] tabular-nums">
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#E5F1FA] pt-2.5 text-[11px] text-[#4F6E8C] tabular-nums dark:border-slate-800 dark:text-slate-400">
                       <span>
                         {ch.kotoba.length} kotoba · {ch.bunpou.length} pola
                       </span>
                       <span
                         className={`font-semibold ${
-                          masteredInCh > 0 ? 'text-[#047857]' : 'text-[#0284C7]'
+                          masteredInCh > 0
+                            ? 'text-[#047857] dark:text-emerald-400'
+                            : 'text-[#0284C7] dark:text-sky-400'
                         }`}
                       >
                         {masteredInCh > 0
