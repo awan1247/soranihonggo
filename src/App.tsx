@@ -36,7 +36,9 @@ import { KanaView } from './components/KanaView';
 import { KanjiView } from './components/KanjiView';
 import { KotobaView } from './components/KotobaView';
 import { MinnaHubView } from './components/MinnaHubView';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PartikelView } from './components/PartikelView';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { SakubunView } from './components/SakubunView';
 import { SkyAtmosphere } from './components/SkyAtmosphere';
 import { MINNA_CHAPTER_LIST } from './data/minna';
@@ -656,6 +658,8 @@ export default function App() {
               </span>
             )}
 
+            {!isHome && <PWAInstallButton />}
+
             <button
               type="button"
               onClick={() => setIsDark((prev) => !prev)}
@@ -968,6 +972,8 @@ export default function App() {
           </div>
         </nav>
       )}
+
+      <OfflineIndicator aboveBottomNav={isMinnaSection} />
     </div>
   );
 }

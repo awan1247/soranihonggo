@@ -20,6 +20,7 @@ import {
   type MemoryStatusMap,
 } from '../utils/memoryStatus';
 import { calculateStreak, type StudyGoalsState } from '../utils/studyGoals';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HomeViewProps {
   onSelectMenu: (tab: TabId) => void;
@@ -505,6 +506,9 @@ export function HomeView({
           })}
         </div>
       </section>
+
+      {/* Smart PWA Install Card (only shown when opened in browser & not yet installed) */}
+      <PWAInstallButton variant="card" />
     </div>
   );
 }
