@@ -475,48 +475,68 @@ app.post('/api/assistant/tts', async (req, res) => {
         ? 'Calm, patient, polite Japanese male teacher speaking clearly for a beginner student'
         : 'Bright, warm, cheerful, friendly young Japanese woman chatting naturally with a peer friend';
 
-    const interaction = await audioAi.interactions.create({
-      model: 'gemini-3.8-flash-lite-tts',
-      input: [
-        {
-          type: 'text',
-          text,
-          annotations: [
+    const ttsModels = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'] as const;
+    let lastError: unknown = null;
+
+    for (const model of ttsModels) {
+      try {
+        const interaction = await audioAi.interactions.create({
+          model,
+          input: [
             {
-              type: 'speech_metadata',
-              style,
+              type: 'text',
+              text,
+              annotations: [
+                {
+                  type: 'speech_metadata',
+                  style,
+                },
+              ],
             },
           ],
-        },
-      ],
-      response_format: { type: 'audio' },
-      generation_config: {
-        speech_config: [
-          {
-            language: 'ja-JP',
-            voice,
+          response_format: { type: 'audio' },
+          generation_config: {
+            speech_config: [
+              {
+                language: 'ja-JP',
+                voice,
+              },
+            ],
           },
-        ],
-      },
-      store: false,
-    });
+          store: false,
+        });
 
-    const audio = interaction.output_audio;
-    if (!audio?.data) {
-      res.status(502).json({
-        error: 'Audio suara natural tidak tersedia untuk pesan ini.',
-      });
-      return;
+        const audio = interaction.output_audio;
+        if (!audio?.data) {
+          lastError = new Error(`Model ${model} tidak mengembalikan data audio.`);
+          continue;
+        }
+
+        const rawBuffer = Buffer.from(audio.data, 'base64');
+        const wavResult = ensureWavBuffer(rawBuffer, audio.mime_type);
+
+        res.json({
+          audioBase64: wavResult.buffer.toString('base64'),
+          mimeType: wavResult.mimeType,
+          voice,
+          modelUsed: model,
+        });
+        return;
+      } catch (modelErr: unknown) {
+        lastError = modelErr;
+        console.warn(`TTS model ${model} failed, trying fallback if available:`, modelErr);
+      }
     }
 
-    const rawBuffer = Buffer.from(audio.data, 'base64');
-    const wavResult = ensureWavBuffer(rawBuffer, audio.mime_type);
-
-    res.json({
-      audioBase64: wavResult.buffer.toString('base64'),
-      mimeType: wavResult.mimeType,
-      voice,
+    const { status, message } = extractGoogleError(
+      lastError,
+      'Gagal membuat suara natural Gemini.'
+    );
+    res.status(status === 500 ? 502 : status).json({
+      error: message,
+      rawError: message,
     });
+    return;
   } catch (err: unknown) {
     console.error('Assistant TTS error:', err);
     const { status, message } = extractGoogleError(
