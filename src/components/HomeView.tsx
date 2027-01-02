@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   ArrowRight,
@@ -34,7 +34,16 @@ interface HomeViewProps {
   selectedChapter: number;
   studyGoals: StudyGoalsState;
   user: User | null;
-  isDark: boolean;
+}
+
+function getTimeBasedGreeting(hour: number): { jp: string; idPrefix: string } {
+  if (hour >= 4 && hour <= 10) {
+    return { jp: 'おはようございます！', idPrefix: 'Selamat pagi' };
+  }
+  if (hour >= 11 && hour <= 17) {
+    return { jp: 'こんにちは！', idPrefix: 'Selamat siang' };
+  }
+  return { jp: 'こんばんは！', idPrefix: 'Selamat malam' };
 }
 
 const TOOL_CARDS: {
@@ -102,7 +111,6 @@ export function HomeView({
   selectedChapter,
   studyGoals,
   user,
-  isDark,
 }: HomeViewProps) {
   const minnaCount = Object.keys(MINNA_CHAPTERS).length;
   const kanjiValues = ALL_KANJI_CHAPTERS;
@@ -174,14 +182,34 @@ export function HomeView({
     [studyGoals.activeDays]
   );
 
+  const [currentHour, setCurrentHour] = useState<number>(() =>
+    new Date().getHours()
+  );
+
+  useEffect(() => {
+    const syncHour = () => {
+      const next = new Date().getHours();
+      setCurrentHour((prev) => (prev === next ? prev : next));
+    };
+    const intervalId = window.setInterval(syncHour, 60_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') syncHour();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
   const safePhoto = sanitizeSafeUrl(user?.photoURL);
   const firstName = user?.displayName
     ? user.displayName.split(/\s+/)[0]
     : null;
-  const jpGreeting = isDark ? 'こんばんは！' : 'こんにちは！';
+  const { jp: jpGreeting, idPrefix } = getTimeBasedGreeting(currentHour);
   const greetingLine = firstName
-    ? `${jpGreeting} Selamat belajar, ${firstName}`
-    : `${jpGreeting} Siap belajar hari ini?`;
+    ? `${jpGreeting} ${idPrefix}, ${firstName}.`
+    : `${jpGreeting} ${idPrefix}.`;
 
   return (
     <div className="relative z-10 space-y-6 sm:space-y-7">
@@ -214,9 +242,7 @@ export function HomeView({
                 >
                   <span className="font-jp">{jpGreeting}</span>{' '}
                   <span className="font-sans">
-                    {firstName
-                      ? `Selamat belajar, ${firstName}.`
-                      : 'Belajar bahasa Jepang dengan tenang.'}
+                    {firstName ? `${idPrefix}, ${firstName}.` : `${idPrefix}.`}
                   </span>
                 </h1>
               </div>

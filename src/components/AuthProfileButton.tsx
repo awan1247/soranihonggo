@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
+  Bell,
   CheckCircle2,
+  ChevronRight,
   CloudOff,
   Loader2,
   LogOut,
+  Moon,
   RefreshCw,
+  Sun,
   User as UserIcon,
 } from 'lucide-react';
 import { sanitizeSafeUrl, type QuizScoreRecord } from '../utils/cloudSync';
@@ -21,6 +25,10 @@ interface AuthProfileButtonProps {
   masteredCount: number;
   completedChaptersCount: number;
   quizScores: QuizScoreRecord[];
+  isDark: boolean;
+  onToggleTheme: () => void;
+  remindersEnabled: boolean;
+  onOpenReminders: () => void;
   onSignIn: () => Promise<void>;
   onSignOut: () => Promise<void>;
   onManualSync: () => Promise<void>;
@@ -72,6 +80,10 @@ export function AuthProfileButton({
   masteredCount,
   completedChaptersCount,
   quizScores,
+  isDark,
+  onToggleTheme,
+  remindersEnabled,
+  onOpenReminders,
   onSignIn,
   onSignOut,
   onManualSync,
@@ -143,52 +155,165 @@ export function AuthProfileButton({
     );
   }
 
+  const settingsSection = (
+    <div className="space-y-2 border-t border-[#EAF4FC] px-3.5 py-3 dark:border-slate-700/70">
+      <p className="px-0.5 text-[11px] font-semibold text-[#4F6E8C] dark:text-slate-400">
+        Pengaturan Aplikasi
+      </p>
+
+      {/* Mode Siang / Mode Malam (Liquid Glass) */}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isDark}
+        onClick={onToggleTheme}
+        className="flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-xl border border-[#DCECF8] bg-[#F4F9FD]/90 px-3 py-2 text-left transition-colors hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800/80 dark:hover:bg-slate-700/80"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#0369A1] shadow-sm dark:bg-slate-900 dark:text-amber-300">
+            {isDark ? (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            )}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-xs font-semibold text-[#0F2942] dark:text-slate-100">
+              {isDark ? 'Mode Malam' : 'Mode Siang (Liquid Glass)'}
+            </span>
+            <span className="block truncate text-[10px] text-[#4F6E8C] dark:text-slate-400">
+              {isDark ? 'Ketuk untuk beralih ke siang' : 'Ketuk untuk beralih ke malam'}
+            </span>
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+            isDark ? 'bg-sky-500' : 'bg-[#CBD5E1]'
+          }`}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+              isDark ? 'translate-x-4' : 'translate-x-0.5'
+            }`}
+          />
+        </span>
+      </button>
+
+      {/* Pengingat Belajar (Pagi, Siang, Malam) */}
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(false);
+          onOpenReminders();
+        }}
+        className="flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-xl border border-[#DCECF8] bg-[#F4F9FD]/90 px-3 py-2 text-left transition-colors hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800/80 dark:hover:bg-slate-700/80"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#0369A1] shadow-sm dark:bg-slate-900 dark:text-sky-300">
+            <Bell className="h-4 w-4" aria-hidden="true" />
+            {remindersEnabled && (
+              <span
+                aria-hidden="true"
+                className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"
+              />
+            )}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-xs font-semibold text-[#0F2942] dark:text-slate-100">
+              Pengingat Belajar
+            </span>
+            <span className="block truncate text-[10px] text-[#4F6E8C] dark:text-slate-400">
+              Pagi, Siang &amp; Malam · {remindersEnabled ? 'Aktif' : 'Nonaktif'}
+            </span>
+          </span>
+        </span>
+        <ChevronRight
+          className="h-4 w-4 shrink-0 text-[#4F6E8C] dark:text-slate-400"
+          aria-hidden="true"
+        />
+      </button>
+    </div>
+  );
+
   if (!user) {
     return (
       <div ref={containerRef} className="relative shrink-0">
         <button
           type="button"
-          onClick={handleLoginClick}
-          disabled={signingIn}
-          title="Masuk dengan Google untuk sinkronisasi progres antar perangkat (atau lanjut sebagai Tamu secara lokal)"
-          className="inline-flex min-h-[36px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#CFE5F7] bg-white px-2.5 text-xs font-semibold text-[#0F2942] shadow-sm transition-colors hover:border-[#9ACCF0] hover:bg-[#F4F9FD] focus-visible:outline-2 focus-visible:outline-[#0284C7] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-100 dark:hover:bg-slate-700 sm:px-3"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          title="Profil, Mode Siang/Malam, Pengingat Belajar & Login Google"
+          className="inline-flex min-h-[36px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#CFE5F7] bg-white/95 px-2.5 text-xs font-semibold text-[#0F2942] shadow-sm transition-colors hover:border-[#9ACCF0] hover:bg-[#F4F9FD] focus-visible:outline-2 focus-visible:outline-[#0284C7] dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-100 dark:hover:bg-slate-700 sm:px-3"
         >
-          {signingIn ? (
-            <Loader2
-              className="h-4 w-4 shrink-0 animate-spin text-[#0284C7] dark:text-sky-300"
-              aria-hidden="true"
-            />
-          ) : (
-            <GoogleIcon />
-          )}
-          <span className={compactOnNonHome ? 'hidden sm:inline' : 'inline'}>
-            {signingIn ? (
-              'Memuat...'
-            ) : (
-              <>
-                <span className="hidden sm:inline">Masuk dengan Google</span>
-                <span className="sm:hidden">Masuk</span>
-              </>
+          <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#E5F1FA] text-[#0369A1] dark:bg-sky-500/20 dark:text-sky-300">
+            <UserIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            {remindersEnabled && (
+              <span
+                aria-hidden="true"
+                className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-800"
+              />
             )}
+          </span>
+          <span className={compactOnNonHome ? 'hidden sm:inline' : 'inline'}>
+            Tamu
           </span>
         </button>
 
-        {syncError && (
+        {open && (
           <div
-            role="alert"
-            className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[#FECACA] bg-white p-3.5 text-xs text-[#991B1B] shadow-lg dark:border-red-500/40 dark:bg-[#131D31] dark:text-red-300"
+            role="menu"
+            className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white/95 shadow-xl shadow-[#0284C7]/10 backdrop-blur-xl dark:border-slate-700 dark:bg-[#131D31]/95 dark:shadow-slate-950/70"
           >
-            <p className="leading-relaxed">{syncError}</p>
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-[11px] text-[#4F6E8C] dark:text-slate-400">
-                Mode Tamu (lokal) tetap aktif.
+            <div className="flex items-center gap-3 bg-[#F8FBFE]/80 p-4 dark:bg-slate-900/60">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E5F1FA] text-[#0369A1] dark:bg-sky-500/20 dark:text-sky-300">
+                <UserIcon className="h-5 w-5" aria-hidden="true" />
               </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-[#0F2942] dark:text-white">
+                  Mode Tamu (Lokal)
+                </p>
+                <p className="text-[11px] text-[#4F6E8C] dark:text-slate-400">
+                  Masuk dengan Google untuk sinkronisasi cloud
+                </p>
+              </div>
+            </div>
+
+            {settingsSection}
+
+            {syncError && (
+              <div
+                role="alert"
+                className="mx-3.5 mb-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[11px] leading-relaxed text-[#991B1B] dark:border-red-500/35 dark:bg-red-500/12 dark:text-red-300"
+              >
+                <p>{syncError}</p>
+                <button
+                  type="button"
+                  onClick={onDismissError}
+                  className="mt-1 font-semibold text-[#0369A1] hover:underline dark:text-sky-300"
+                >
+                  Tutup
+                </button>
+              </div>
+            )}
+
+            <div className="border-t border-[#EAF4FC] bg-[#F8FBFE]/80 p-3.5 dark:border-slate-700/70 dark:bg-slate-900/60">
               <button
                 type="button"
-                onClick={onDismissError}
-                className="font-semibold text-[#0369A1] hover:underline dark:text-sky-300"
+                onClick={handleLoginClick}
+                disabled={signingIn}
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#CFE5F7] bg-white px-3 text-xs font-semibold text-[#0F2942] shadow-sm transition-colors hover:bg-[#EAF4FC] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               >
-                Tutup
+                {signingIn ? (
+                  <Loader2
+                    className="h-4 w-4 shrink-0 animate-spin text-[#0284C7] dark:text-sky-300"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <GoogleIcon />
+                )}
+                <span>{signingIn ? 'Memuat...' : 'Masuk dengan Google'}</span>
               </button>
             </div>
           </div>
@@ -251,7 +376,7 @@ export function AuthProfileButton({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white shadow-xl shadow-[#0284C7]/10 dark:border-slate-700 dark:bg-[#131D31] dark:shadow-slate-950/70"
+          className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white/95 shadow-xl shadow-[#0284C7]/10 backdrop-blur-xl dark:border-slate-700 dark:bg-[#131D31]/95 dark:shadow-slate-950/70"
         >
           {/* User Identity */}
           <div className="flex items-center gap-3 border-b border-[#EAF4FC] bg-[#F8FBFE] p-4 dark:border-slate-700/70 dark:bg-slate-900/60">
@@ -354,8 +479,10 @@ export function AuthProfileButton({
             </div>
           )}
 
+          {settingsSection}
+
           {/* Actions */}
-          <div className="flex flex-col gap-2 border-t border-[#EAF4FC] bg-[#F8FBFE] p-3.5 dark:border-slate-700/70 dark:bg-slate-900/60">
+          <div className="flex flex-col gap-2 border-t border-[#EAF4FC] bg-[#F8FBFE]/80 p-3.5 dark:border-slate-700/70 dark:bg-slate-900/60">
             <button
               type="button"
               onClick={() => void onManualSync()}

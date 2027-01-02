@@ -12,7 +12,6 @@ import {
 } from 'firebase/auth';
 import {
   ArrowLeft,
-  Bell,
   BookOpen,
   BookOpenText,
   Eye,
@@ -21,9 +20,7 @@ import {
   Headphones,
   Layers,
   MessageSquare,
-  Moon,
   Search,
-  Sun,
   VolumeX,
   X,
 } from 'lucide-react';
@@ -713,36 +710,6 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setReminderModalOpen(true)}
-              aria-label="Atur Pengingat Belajar Harian"
-              title="Pengingat Belajar Harian"
-              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#CFE5F7] bg-white/80 text-[#0369A1] transition-colors hover:bg-[#EAF4FC] focus-visible:outline-2 focus-visible:outline-[#0284C7] dark:border-slate-700 dark:bg-slate-800/85 dark:text-sky-300 dark:hover:bg-slate-700"
-            >
-              <Bell className="h-4 w-4" aria-hidden="true" />
-              {reminderSettings.enabled && (
-                <span
-                  aria-hidden="true"
-                  className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-800"
-                />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsDark((prev) => !prev)}
-              aria-label={isDark ? 'Aktifkan Mode Siang' : 'Aktifkan Mode Malam'}
-              title={isDark ? 'Beralih ke Mode Siang' : 'Beralih ke Mode Malam'}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#CFE5F7] bg-white/80 text-[#0369A1] transition-colors hover:bg-[#EAF4FC] focus-visible:outline-2 focus-visible:outline-[#0284C7] dark:border-slate-700 dark:bg-slate-800/85 dark:text-amber-300 dark:hover:bg-slate-700"
-            >
-              {isDark ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-
-            <button
-              type="button"
               onClick={() => handleTabChange('kamus')}
               aria-label="Buka Kamus Offline"
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-[#0284C7] ${
@@ -786,6 +753,10 @@ export default function App() {
               masteredCount={masteredIds.length}
               completedChaptersCount={completedChapters.length}
               quizScores={quizScores}
+              isDark={isDark}
+              onToggleTheme={() => setIsDark((prev) => !prev)}
+              remindersEnabled={reminderSettings.enabled}
+              onOpenReminders={() => setReminderModalOpen(true)}
               onSignIn={handleSignIn}
               onSignOut={handleSignOut}
               onManualSync={handleManualSync}
@@ -842,7 +813,6 @@ export default function App() {
             selectedChapter={selectedMinnaChapter}
             studyGoals={studyGoals}
             user={user}
-            isDark={isDark}
           />
         )}
 
