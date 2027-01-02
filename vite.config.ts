@@ -70,6 +70,20 @@ export default defineConfig(() => {
                 },
               },
             },
+            {
+              urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/gh\/KanjiVG\/kanjivg.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'kanjivg-stroke-order-svgs',
+                expiration: {
+                  maxEntries: 600,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
           ],
         },
         devOptions: {

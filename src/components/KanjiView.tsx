@@ -30,6 +30,7 @@ import {
   type MemoryStatusMap,
 } from '../utils/memoryStatus';
 import { KanjiCanvas } from './KanjiCanvas';
+import { KanjiWritingQuiz } from './KanjiWritingQuiz';
 import {
   MemoryStatusBadge,
   MemoryStatusButtons,
@@ -61,7 +62,7 @@ interface KanjiViewProps {
   }) => void;
 }
 
-type KanjiQuizMode = 'reading' | 'character' | 'meaning_hidden';
+type KanjiQuizMode = 'reading' | 'character' | 'meaning_hidden' | 'writing';
 
 interface TaggedKanji extends KanjiEntry {
   chapter: number;
@@ -127,7 +128,7 @@ function buildKanjiQuizByMode(
   shuffleEnabled: boolean,
   seed: number
 ): ModuleQuizQuestion[] {
-  if (entries.length === 0) return [];
+  if (entries.length === 0 || mode === 'writing') return [];
   const dPool = distractorEntries.length >= 4 ? distractorEntries : entries;
 
   if (mode === 'reading') {
@@ -280,6 +281,14 @@ const QUIZ_MODES: {
     description:
       'Furigana disembunyikan otomatis setiap soal baru, lengkap dengan tombol Tampilkan/Sembunyikan Furigana.',
     icon: EyeOff,
+  },
+  {
+    id: 'writing',
+    badge: 'Mode 4',
+    title: 'Kuis Menulis (Urutan Coretan)',
+    description:
+      'Tulis Kanji tunggal & Jukugo (2–4 kanji) dari bacaan Furigana sesuai urutan goresan KanjiVG.',
+    icon: PenTool,
   },
 ];
 
@@ -563,7 +572,7 @@ export function KanjiView({
             Kanji
           </h1>
           <p className="mt-1 text-sm text-[#4F6E8C] dark:text-slate-300">
-            Flashcard 3D, status hafalan 4 tingkat, kanvas menulis, dan 3 mode kuis khusus.
+            Flashcard 3D, status hafalan 4 tingkat, animasi urutan coretan, dan 4 mode kuis khusus.
           </p>
         </div>
 
@@ -740,7 +749,7 @@ export function KanjiView({
       {/* 3 Dedicated Quiz Mode Selector */}
       {filteredEntries.length > 0 && showQuizSelector && !activeQuizMode && (
         <section
-          aria-label="Pilihan 3 mode kuis kanji"
+          aria-label="Pilihan 4 mode kuis kanji"
           className="rounded-3xl border border-[#9ACCF0] bg-[#EAF4FC]/70 p-4 dark:border-sky-500/35 dark:bg-sky-950/35 sm:p-5"
         >
           <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -773,7 +782,7 @@ export function KanjiView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {QUIZ_MODES.map((mode) => {
               const Icon = mode.icon;
               return (
@@ -901,32 +910,60 @@ export function KanjiView({
             </div>
           </div>
 
-          <ModuleQuizPanel
-            title={`${activeQuizMeta.badge} · ${activeQuizMeta.title}`}
-            subtitle={`${volumeMeta.shortLabel} · ${selectedLabel}`}
-            questions={quizQuestions}
-            showFurigana={showFurigana}
-            activeAudioId={activeAudioId}
-            onSpeak={onSpeak}
-            onStopAudio={onStopAudio}
-            onBack={() => setActiveQuizMode(null)}
-            onRestart={() => setQuizSeed((s) => s + 1)}
-            onQuizComplete={
-              onQuizComplete
-                ? (res) =>
-                    onQuizComplete({
-                      module: 'kanji',
-                      label: `Kanji · ${activeQuizMeta.title} (${selectedLabel})`,
-                      score: res.score,
-                      correctCount: res.correctCount,
-                      total: res.total,
-                    })
-                : undefined
-            }
-            defaultHideQuestionFurigana={activeQuizMode === 'meaning_hidden'}
-            showLocalFuriganaToggle={activeQuizMode === 'meaning_hidden'}
-            backLabel="Kembali ke Kanji"
-          />
+          {activeQuizMode === 'writing' ? (
+            <KanjiWritingQuiz
+              title={`${activeQuizMeta.badge} · ${activeQuizMeta.title}`}
+              subtitle={`${volumeMeta.shortLabel} · ${selectedLabel}`}
+              entries={filteredEntries}
+              length={quizLength}
+              shuffleEnabled={shuffleEnabled}
+              seed={quizSeed}
+              activeAudioId={activeAudioId}
+              onSpeak={onSpeak}
+              onStopAudio={onStopAudio}
+              onBack={() => setActiveQuizMode(null)}
+              onRestart={() => setQuizSeed((s) => s + 1)}
+              onQuizComplete={
+                onQuizComplete
+                  ? (res) =>
+                      onQuizComplete({
+                        module: 'kanji',
+                        label: `Kanji · ${activeQuizMeta.title} (${selectedLabel})`,
+                        score: res.score,
+                        correctCount: res.correctCount,
+                        total: res.total,
+                      })
+                  : undefined
+              }
+            />
+          ) : (
+            <ModuleQuizPanel
+              title={`${activeQuizMeta.badge} · ${activeQuizMeta.title}`}
+              subtitle={`${volumeMeta.shortLabel} · ${selectedLabel}`}
+              questions={quizQuestions}
+              showFurigana={showFurigana}
+              activeAudioId={activeAudioId}
+              onSpeak={onSpeak}
+              onStopAudio={onStopAudio}
+              onBack={() => setActiveQuizMode(null)}
+              onRestart={() => setQuizSeed((s) => s + 1)}
+              onQuizComplete={
+                onQuizComplete
+                  ? (res) =>
+                      onQuizComplete({
+                        module: 'kanji',
+                        label: `Kanji · ${activeQuizMeta.title} (${selectedLabel})`,
+                        score: res.score,
+                        correctCount: res.correctCount,
+                        total: res.total,
+                      })
+                  : undefined
+              }
+              defaultHideQuestionFurigana={activeQuizMode === 'meaning_hidden'}
+              showLocalFuriganaToggle={activeQuizMode === 'meaning_hidden'}
+              backLabel="Kembali ke Kanji"
+            />
+          )}
         </div>
       ) : viewMode === 'flashcard' && currentFlashCard ? (
         <div className="mx-auto max-w-2xl space-y-4">

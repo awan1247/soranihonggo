@@ -357,6 +357,30 @@ html.dark .sky-home-bg {
   animation: star-twinkle 3.8s ease-in-out infinite;
 }
 
+/* Stroke order quiz wrong-stroke shake feedback */
+@keyframes stroke-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  40% {
+    transform: translate3d(6px, 0, 0);
+  }
+  60% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  80% {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+.animate-stroke-shake {
+  animation: stroke-shake 0.36s ease-in-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-cloud-slow,
   .animate-cloud-medium,
@@ -364,7 +388,8 @@ html.dark .sky-home-bg {
   .animate-wind,
   .animate-petal,
   .animate-star,
-  .animate-feedback-pop {
+  .animate-feedback-pop,
+  .animate-stroke-shake {
     animation: none !important;
   }
 }
