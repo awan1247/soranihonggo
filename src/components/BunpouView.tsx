@@ -149,17 +149,17 @@ export function BunpouView({
             return (
               <article
                 key={item.id}
-                className="flex flex-col rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none"
+                className="flex flex-col overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-[#4F6E8C] tabular-nums dark:text-slate-400">
                       Bab {chapterData.chapter} · Pola {String(idx + 1).padStart(2, '0')}
                     </p>
-                    <h2 className="font-jp mt-1 text-2xl font-bold text-[#0F2942] dark:text-slate-100">
+                    <h2 className="font-jp mt-1 break-words text-xl font-bold leading-snug text-sky-950 [overflow-wrap:anywhere] sm:text-2xl dark:text-slate-100">
                       {item.pattern}
                     </h2>
-                    <p className="mt-1 text-sm font-medium text-[#0284C7] dark:text-sky-400">
+                    <p className="mt-1 break-words text-sm font-medium text-[#0284C7] dark:text-sky-400">
                       {item.title}
                     </p>
                   </div>
@@ -183,16 +183,16 @@ export function BunpouView({
                   </button>
                 </div>
 
-                <div className="mt-4 rounded-2xl bg-[#EAF4FC] px-4 py-2.5 dark:bg-sky-950/35">
+                <div className="mt-4 overflow-hidden rounded-2xl bg-[#EAF4FC] px-4 py-2.5 dark:bg-sky-950/35">
                   <p className="text-xs font-medium text-[#0369A1] dark:text-sky-400">
                     Rumus
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#0F2942] dark:text-slate-100">
+                  <p className="mt-0.5 break-words text-sm font-semibold text-sky-950 [overflow-wrap:anywhere] dark:text-slate-100">
                     {item.formula}
                   </p>
                 </div>
 
-                <p className="mt-4 text-sm leading-relaxed text-[#294B6A] dark:text-slate-300">
+                <p className="mt-4 break-words text-sm leading-relaxed text-slate-800 dark:text-slate-300">
                   {item.explanation}
                 </p>
 
@@ -206,19 +206,19 @@ export function BunpouView({
                     return (
                       <div
                         key={audioId}
-                        className="flex items-start justify-between gap-3 rounded-2xl bg-[#F4F9FD] p-3.5 dark:bg-slate-800/70"
+                        className="flex items-start justify-between gap-3 overflow-hidden rounded-2xl bg-[#F4F9FD] p-3.5 dark:bg-slate-800/70"
                       >
-                        <div className="min-w-0 space-y-1">
-                          <p className="text-lg leading-loose text-[#0F2942] dark:text-slate-100">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="break-words text-base leading-loose text-sky-950 [overflow-wrap:anywhere] sm:text-lg dark:text-slate-100">
                             <RubyText
                               segments={ex.segments}
                               showFurigana={visible}
                             />
                           </p>
-                          <p className="text-xs text-[#4F6E8C] dark:text-slate-400">
+                          <p className="break-words text-xs text-slate-600 dark:text-slate-400">
                             {ex.romaji}
                           </p>
-                          <p className="text-sm font-medium text-[#294B6A] dark:text-slate-300">
+                          <p className="break-words text-sm font-medium text-slate-800 dark:text-slate-300">
                             {ex.meaning}
                           </p>
                         </div>

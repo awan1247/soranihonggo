@@ -133,44 +133,44 @@ export function PartikelView({
             {visibleEntries.map((item) => (
               <article
                 key={item.id}
-                className="flex flex-col rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none"
+                className="flex flex-col overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none"
               >
                 <div className="flex items-start gap-4">
                   <div className="font-jp flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EAF4FC] text-3xl font-bold text-[#0284C7] dark:bg-sky-500/20 dark:text-sky-300">
                     {item.particle}
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-[#4F6E8C] dark:text-slate-400">
-                      Dibaca: <strong className="text-[#0F2942] dark:text-slate-100">{item.romaji}</strong>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                      Dibaca: <strong className="text-sky-950 dark:text-slate-100">{item.romaji}</strong>
                     </p>
-                    <h2 className="mt-0.5 text-lg font-bold text-[#0F2942] dark:text-slate-100">
+                    <h2 className="mt-0.5 break-words text-lg font-bold text-sky-950 dark:text-slate-100">
                       {item.shortRole}
                     </h2>
                   </div>
                 </div>
 
                 {/* Formula */}
-                <div className="mt-4 rounded-2xl bg-[#EAF4FC] px-4 py-2.5 dark:bg-sky-950/35">
+                <div className="mt-4 overflow-hidden rounded-2xl bg-[#EAF4FC] px-4 py-2.5 dark:bg-sky-950/35">
                   <p className="text-xs font-medium text-[#0369A1] dark:text-sky-400">
                     Struktur / Rumus
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#0F2942] dark:text-slate-100">
+                  <p className="mt-0.5 break-words text-sm font-semibold text-sky-950 [overflow-wrap:anywhere] dark:text-slate-100">
                     {item.formula}
                   </p>
                 </div>
 
                 {/* Function Detail */}
-                <p className="mt-4 text-sm leading-relaxed text-[#294B6A] dark:text-slate-300">
+                <p className="mt-4 break-words text-sm leading-relaxed text-slate-800 dark:text-slate-300">
                   {item.functionDetail}
                 </p>
 
                 {/* Comparison Note if present */}
                 {item.comparison && (
-                  <div className="mt-4 rounded-2xl border border-[#CFE5F7] bg-[#F4F9FD] px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60">
-                    <p className="text-xs font-bold text-[#0369A1] dark:text-sky-300">
+                  <div className="mt-4 overflow-hidden rounded-2xl border border-[#CFE5F7] bg-[#F4F9FD] px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60">
+                    <p className="break-words text-xs font-bold text-[#0369A1] dark:text-sky-300">
                       {item.comparison.title}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#294B6A] dark:text-slate-300">
+                    <p className="mt-1 break-words text-xs leading-relaxed text-slate-800 dark:text-slate-300">
                       {item.comparison.note}
                     </p>
                   </div>
@@ -178,7 +178,7 @@ export function PartikelView({
 
                 {/* Examples */}
                 <div className="mt-5 space-y-2.5 border-t border-[#EAF4FC] pt-4 dark:border-slate-800">
-                  <p className="text-xs font-semibold text-[#4F6E8C] dark:text-slate-400">
+                  <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                     Contoh Kalimat
                   </p>
                   {item.examples.map((ex, idx) => {
@@ -187,19 +187,19 @@ export function PartikelView({
                     return (
                       <div
                         key={audioId}
-                        className="flex items-start justify-between gap-3 rounded-2xl bg-[#F8FBFE] p-3.5 dark:bg-slate-800/70"
+                        className="flex items-start justify-between gap-3 overflow-hidden rounded-2xl bg-[#F8FBFE] p-3.5 dark:bg-slate-800/70"
                       >
-                        <div className="min-w-0 space-y-1">
-                          <p className="text-base leading-loose text-[#0F2942] sm:text-lg dark:text-slate-100">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="break-words text-base leading-loose text-sky-950 [overflow-wrap:anywhere] sm:text-lg dark:text-slate-100">
                             <RubyText
                               segments={ex.segments}
                               showFurigana={showFurigana}
                             />
                           </p>
-                          <p className="text-xs text-[#4F6E8C] dark:text-slate-400">
+                          <p className="break-words text-xs text-slate-600 dark:text-slate-400">
                             {ex.romaji}
                           </p>
-                          <p className="text-xs font-medium text-[#294B6A] sm:text-sm dark:text-slate-300">
+                          <p className="break-words text-xs font-medium text-slate-800 sm:text-sm dark:text-slate-300">
                             {ex.meaning}
                           </p>
                         </div>

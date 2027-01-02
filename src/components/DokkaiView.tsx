@@ -132,16 +132,16 @@ export function DokkaiView({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
             {/* Reading Passage + Difficult Vocabulary */}
             <div className="space-y-5 lg:col-span-7">
-              <article className="rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 sm:p-7 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none">
+              <article className="overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 sm:p-7 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EAF4FC] pb-4 dark:border-slate-800">
-                  <div>
-                    <p className="text-xs font-medium text-[#4F6E8C] dark:text-slate-400">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       {passage.levelNote}
                     </p>
-                    <h2 className="mt-1 text-xl font-bold text-[#0F2942] dark:text-slate-100">
+                    <h2 className="mt-1 break-words text-xl font-bold text-sky-950 dark:text-slate-100">
                       {passage.title}
                     </h2>
-                    <p className="font-jp mt-0.5 text-sm font-medium text-[#0284C7] dark:text-sky-400">
+                    <p className="font-jp mt-0.5 break-words text-sm font-medium text-[#0284C7] [overflow-wrap:anywhere] dark:text-sky-400">
                       {passage.titleJa}
                     </p>
                   </div>
@@ -177,7 +177,7 @@ export function DokkaiView({
                   {passage.paragraphs.map((para, idx) => (
                     <p
                       key={idx}
-                      className="text-lg leading-[2.3] text-[#0F2942] sm:text-xl sm:leading-[2.35] dark:text-slate-100"
+                      className="break-words text-base leading-[2.3] text-sky-950 [overflow-wrap:anywhere] sm:text-xl sm:leading-[2.35] dark:text-slate-100"
                     >
                       <RubyText
                         segments={para.segments}
@@ -189,7 +189,7 @@ export function DokkaiView({
               </article>
 
               {/* Difficult Vocabulary List */}
-              <section className="rounded-3xl border border-[#CFE5F7] bg-white p-5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80">
+              <section className="overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white p-5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80">
                 <div className="mb-4">
                   <h3 className="text-base font-bold text-[#0F2942] dark:text-slate-100">
                     Daftar Kosakata Sulit

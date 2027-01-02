@@ -129,15 +129,15 @@ export function KaiwaView({
           onJumpToSample={() => onSelectChapter(1)}
         />
       ) : (
-        <div className="rounded-3xl border border-[#CFE5F7] bg-white p-4 shadow-sm shadow-[#0284C7]/5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none">
+        <div className="overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white p-4 shadow-sm shadow-[#0284C7]/5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-900/80 dark:shadow-none">
           <div className="mb-5 border-b border-[#EAF4FC] pb-4 dark:border-slate-800">
-            <p className="text-xs font-medium text-[#4F6E8C] dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
               Bab {chapterData.chapter} · {chapterData.title}
             </p>
-            <h2 className="font-jp mt-1 text-lg font-bold text-[#0F2942] dark:text-slate-100">
+            <h2 className="font-jp mt-1 break-words text-lg font-bold text-sky-950 [overflow-wrap:anywhere] dark:text-slate-100">
               {kaiwa.title}
             </h2>
-            <p className="mt-0.5 text-xs text-[#4F6E8C] dark:text-slate-400">
+            <p className="mt-0.5 break-words text-xs text-slate-600 dark:text-slate-400">
               {kaiwa.context}
             </p>
           </div>
@@ -178,12 +178,12 @@ export function KaiwaView({
                   </div>
 
                   <div
-                    className={`max-w-[82%] rounded-2xl px-4 py-3 transition-shadow sm:max-w-[72%] ${bubbleBg} ${
+                    className={`min-w-0 max-w-[82%] overflow-hidden break-words rounded-2xl px-4 py-3 [overflow-wrap:anywhere] transition-shadow sm:max-w-[72%] ${bubbleBg} ${
                       isPlaying ? 'ring-2 ring-[#0284C7] dark:ring-sky-400' : ''
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="text-xs font-semibold text-[#0369A1] dark:text-sky-300">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="min-w-0 break-words text-xs font-semibold text-[#0369A1] dark:text-sky-300">
                         {line.speakerName}
                       </span>
                       <button

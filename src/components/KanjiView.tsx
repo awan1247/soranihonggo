@@ -951,15 +951,19 @@ export function KanjiView({
                   setIsFlipped((prev) => !prev);
                 }
               }}
-              className={`card-flip-inner relative min-h-[350px] w-full cursor-pointer rounded-3xl transform-style-preserve-3d focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0284C7] sm:min-h-[380px] ${
+              className={`card-flip-inner relative grid h-auto min-h-[320px] w-full cursor-pointer rounded-3xl transform-style-preserve-3d focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0284C7] sm:min-h-[360px] ${
                 isFlipped ? 'rotate-y-180' : ''
               }`}
             >
               {/* FRONT */}
-              <div className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#CFE5F7] bg-white p-6 shadow-md shadow-[#0284C7]/8 dark:border-slate-700/80 dark:bg-[#131D31] dark:shadow-slate-950/60 sm:p-8">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-xs font-medium text-[#4F6E8C] dark:text-slate-400">
+              <div
+                className={`backface-hidden col-start-1 row-start-1 flex h-full min-h-[320px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-white/80 bg-white/65 p-5 shadow-lg shadow-sky-900/5 backdrop-blur-xl sm:min-h-[360px] sm:p-7 dark:border-slate-700/80 dark:bg-[#131D31] dark:shadow-slate-950/60 ${
+                  isFlipped ? 'pointer-events-none' : ''
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-400">
                       Bab {currentFlashCard.chapter} · {volumeMeta.shortLabel}
                     </span>
                     <MemoryStatusBadge status={currentFlashStatus} />
@@ -977,10 +981,10 @@ export function KanjiView({
                         : onSpeak(sp, flashAudioId, 0.85);
                     }}
                     aria-label={`Putar cara baca ${currentFlashCard.character}`}
-                    className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
                       isFlashPlaying
                         ? 'bg-[#0284C7] text-white'
-                        : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8] dark:bg-sky-500/20 dark:text-sky-300'
+                        : 'border border-white/80 bg-sky-100/80 text-sky-900 hover:bg-sky-200/80 dark:border-transparent dark:bg-sky-500/20 dark:text-sky-300'
                     }`}
                   >
                     {isFlashPlaying ? (
@@ -992,9 +996,9 @@ export function KanjiView({
                   </button>
                 </div>
 
-                <div className="my-auto text-center">
+                <div className="my-auto py-6 text-center">
                   <span
-                    className={`font-jp text-7xl font-bold sm:text-8xl ${
+                    className={`font-jp text-6xl font-bold sm:text-8xl ${
                       volume === 'merah'
                         ? 'text-[#991B1B] dark:text-rose-300'
                         : 'text-[#065F46] dark:text-emerald-300'
@@ -1002,49 +1006,53 @@ export function KanjiView({
                   >
                     {currentFlashCard.character}
                   </span>
-                  <p className="mt-3 text-xs font-medium text-[#4F6E8C] tabular-nums dark:text-slate-400">
+                  <p className="mt-3 text-xs font-medium text-slate-600 tabular-nums dark:text-slate-400">
                     {currentFlashCard.strokeCount} goresan (Kakusuu)
                   </p>
                 </div>
 
-                <div className="flex items-center justify-center gap-2 text-xs text-[#4F6E8C] dark:text-slate-400">
-                  <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Ketuk kartu untuk melihat arti, cara baca & Jukugo</span>
+                <div className="mt-4 flex items-center justify-center gap-2 border-t border-sky-900/10 pt-3.5 text-center text-xs font-medium text-slate-600 dark:border-slate-700/70 dark:text-slate-400">
+                  <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Ketuk kartu untuk melihat arti, cara baca &amp; Jukugo</span>
                 </div>
               </div>
 
               {/* BACK */}
-              <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#9ACCF0] bg-[#EAF4FC] p-6 shadow-md shadow-[#0284C7]/12 dark:border-sky-500/40 dark:bg-[#16223D] dark:shadow-slate-950/70 sm:p-8">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-jp text-sm font-bold text-[#0369A1] dark:text-sky-300">
-                      {currentFlashCard.character} · Arti & Bacaan
+              <div
+                className={`backface-hidden rotate-y-180 col-start-1 row-start-1 flex h-full min-h-[320px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-white/85 bg-gradient-to-br from-sky-100/75 via-white/70 to-blue-50/70 p-5 shadow-lg shadow-sky-900/8 backdrop-blur-xl sm:min-h-[360px] sm:p-7 dark:border-sky-500/40 dark:bg-none dark:bg-[#16223D] dark:shadow-slate-950/70 ${
+                  !isFlipped ? 'pointer-events-none' : ''
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="font-jp text-sm font-bold text-sky-900 dark:text-sky-300">
+                      {currentFlashCard.character} · Arti &amp; Bacaan
                     </span>
                     <MemoryStatusBadge status={currentFlashStatus} />
                   </div>
-                  <span className="text-xs font-medium text-[#4F6E8C] tabular-nums dark:text-slate-400">
+                  <span className="text-xs font-medium text-slate-600 tabular-nums dark:text-slate-400">
                     {currentFlashCard.strokeCount} coretan
                   </span>
                 </div>
 
-                <div className="my-auto space-y-3 py-2 text-center">
-                  <p className="text-2xl font-bold text-[#0F2942] dark:text-white">
+                <div className="my-auto min-w-0 space-y-3 py-4 text-center">
+                  <p className="break-words text-xl font-bold text-sky-950 sm:text-2xl dark:text-white">
                     {currentFlashCard.meaning}
                   </p>
-                  <div className="grid grid-cols-2 gap-2.5 rounded-2xl bg-white/90 p-3 text-left dark:bg-slate-900/75">
-                    <div>
-                      <p className="text-[11px] text-[#4F6E8C] dark:text-slate-400">
+                  <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-white/80 bg-white/75 p-3 text-left shadow-sm shadow-sky-900/5 dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-none">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                         Onyomi
                       </p>
-                      <p className="font-jp mt-0.5 text-sm font-bold text-[#0F2942] dark:text-slate-100">
+                      <p className="font-jp mt-0.5 break-words text-sm font-bold text-slate-800 dark:text-slate-100">
                         {currentFlashCard.onyomi.join('・') || '-'}
                       </p>
                     </div>
-                    <div>
-                      <p className="text-[11px] text-[#4F6E8C] dark:text-slate-400">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                         Kunyomi
                       </p>
-                      <p className="font-jp mt-0.5 text-sm font-bold text-[#0284C7] dark:text-sky-300">
+                      <p className="font-jp mt-0.5 break-words text-sm font-bold text-[#0369A1] dark:text-sky-300">
                         {currentFlashCard.kunyomi.join('・') || '-'}
                       </p>
                     </div>
@@ -1053,15 +1061,15 @@ export function KanjiView({
                     {currentFlashCard.compounds.slice(0, 3).map((comp) => (
                       <div
                         key={comp.word}
-                        className="flex items-center justify-between gap-2 rounded-xl bg-white/85 px-3 py-2 text-xs dark:bg-slate-900/65"
+                        className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 overflow-hidden rounded-xl border border-white/75 bg-white/70 px-3 py-2 text-xs dark:border-slate-700/60 dark:bg-slate-900/65"
                       >
-                        <span className="font-jp font-bold text-[#0F2942] dark:text-white">
+                        <span className="font-jp min-w-0 break-words font-bold text-sky-950 dark:text-white">
                           {comp.word}{' '}
-                          <span className="font-normal text-[#0284C7] dark:text-sky-300">
+                          <span className="font-normal text-[#0369A1] dark:text-sky-300">
                             ({comp.reading})
                           </span>
                         </span>
-                        <span className="truncate text-[#4F6E8C] dark:text-slate-300">
+                        <span className="min-w-0 break-words text-slate-700 dark:text-slate-300">
                           {comp.meaning}
                         </span>
                       </div>
@@ -1069,8 +1077,8 @@ export function KanjiView({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-center gap-2 text-xs text-[#0369A1] dark:text-sky-300">
-                  <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="mt-5 flex items-center justify-center gap-2 border-t border-sky-900/10 pt-3.5 text-center text-xs font-medium text-sky-900 dark:border-sky-500/20 dark:text-sky-300">
+                  <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Ketuk kartu untuk kembali ke depan</span>
                 </div>
               </div>
@@ -1078,8 +1086,8 @@ export function KanjiView({
           </div>
 
           {/* 4-Level Memory Status Buttons */}
-          <div className="space-y-2 rounded-2xl border border-[#CFE5F7] bg-white p-3.5 dark:border-slate-700/80 dark:bg-[#131D31]">
-            <p className="text-[11px] font-medium text-[#4F6E8C] dark:text-slate-400">
+          <div className="mt-2 space-y-2.5 rounded-2xl border border-white/80 bg-white/65 p-4 shadow-lg shadow-sky-900/5 backdrop-blur-xl dark:border-slate-700/80 dark:bg-[#131D31] dark:shadow-none">
+            <p className="text-xs font-medium text-slate-700 dark:text-slate-400">
               Tandai tingkat penguasaan (otomatis lanjut ke kanji berikutnya):
             </p>
             <MemoryStatusButtons
@@ -1176,10 +1184,10 @@ export function KanjiView({
               return (
                 <article
                   key={entry.id}
-                  className="flex flex-col rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 dark:border-slate-700/80 dark:bg-[#131D31] sm:p-6"
+                  className="flex flex-col overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white p-5 shadow-sm shadow-[#0284C7]/5 dark:border-slate-700/80 dark:bg-[#131D31] sm:p-6"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-3.5 sm:gap-4">
                       <div
                         className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border font-jp text-5xl font-bold ${
                           volume === 'merah'
@@ -1189,14 +1197,14 @@ export function KanjiView({
                       >
                         {entry.character}
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-xs font-medium text-[#4F6E8C] tabular-nums dark:text-slate-400">
+                          <p className="text-xs font-medium text-slate-600 tabular-nums dark:text-slate-400">
                             Bab {entry.chapter} · {entry.strokeCount} goresan
                           </p>
                           <MemoryStatusBadge status={entryStatus} />
                         </div>
-                        <h2 className="mt-0.5 text-lg font-bold text-[#0F2942] dark:text-white">
+                        <h2 className="mt-0.5 break-words text-base font-bold text-sky-950 sm:text-lg dark:text-white">
                           {entry.meaning}
                         </h2>
                       </div>

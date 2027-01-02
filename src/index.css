@@ -20,8 +20,8 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F4F9FD;
-    color: #0F2942;
+    background-color: #e4f2fd;
+    color: #082f49;
     scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -36,7 +36,8 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #F4F9FD;
+    background-color: #e4f2fd;
+    color: #1e293b;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
@@ -76,33 +77,82 @@ html.dark ruby rt {
   opacity: 0;
 }
 
-/* Glassmorphism surfaces */
+/* Liquid Glass surfaces (Light Mode + preserved Dark Mode) */
 .glass-card {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 10px 30px -12px rgba(2, 132, 199, 0.14);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(240, 249, 255, 0.58) 100%
+  );
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 10px 26px -6px rgba(12, 74, 110, 0.08),
+    0 4px 10px -4px rgba(12, 74, 110, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 html.dark .glass-card {
   background: rgba(18, 28, 52, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(148, 163, 184, 0.2);
   box-shadow: 0 14px 36px -14px rgba(2, 6, 23, 0.65);
 }
 
 .glass-card-strong {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 12px 32px -12px rgba(2, 132, 199, 0.16);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(240, 249, 255, 0.64) 100%
+  );
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 12px 30px -8px rgba(12, 74, 110, 0.1),
+    0 4px 12px -4px rgba(12, 74, 110, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 html.dark .glass-card-strong {
   background: rgba(20, 31, 58, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(148, 163, 184, 0.24);
   box-shadow: 0 16px 40px -14px rgba(2, 6, 23, 0.72);
+}
+
+/* Inner pages Liquid Glass sky gradient (Light Mode) */
+.sora-liquid-bg {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(186, 230, 253, 0.72) 0%, transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(224, 242, 254, 0.85) 0%, transparent 48%),
+    radial-gradient(circle at 72% 88%, rgba(186, 230, 253, 0.45) 0%, transparent 50%),
+    linear-gradient(180deg, #cde8fb 0%, #e4f3fd 38%, #f1f8fe 78%, #fafdff 100%);
+  transition: background 0.35s ease;
+}
+
+html.dark .sora-liquid-bg {
+  background: #0b1220;
+}
+
+/* Cohesive Liquid Glass upgrade for standard study cards in Light Mode only */
+html:not(.dark) .sora-liquid-bg main :is(.rounded-3xl, .rounded-2xl).bg-white.border-\[\#CFE5F7\] {
+  background-color: rgba(255, 255, 255, 0.65);
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(240, 249, 255, 0.56) 100%
+  );
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 10px 24px -8px rgba(12, 74, 110, 0.08),
+    0 2px 8px -2px rgba(12, 74, 110, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* 3D Flashcard flip utilities */
@@ -209,7 +259,10 @@ html.dark .genkouyoushi-cell {
 
 /* Home-only sky gradient backdrop (Light Day & Dark Indigo Night) */
 .sky-home-bg {
-  background: linear-gradient(180deg, #b8e0fa 0%, #dceffb 38%, #f1f8fe 76%, #ffffff 100%);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.55) 0%, transparent 42%),
+    radial-gradient(circle at 82% 24%, rgba(186, 230, 253, 0.55) 0%, transparent 46%),
+    linear-gradient(180deg, #9dd5fa 0%, #c8e7fb 36%, #e7f4fe 72%, #f4faff 100%);
   transition: background 0.45s ease;
 }
 

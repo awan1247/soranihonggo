@@ -138,13 +138,13 @@ export function SakubunView({
           {/* Left: Writing Sheet */}
           <div className="space-y-4 lg:col-span-7">
             {/* Theme card */}
-            <div className="rounded-3xl border border-[#CFE5F7] bg-white p-5 dark:border-slate-700/70 dark:bg-slate-900/80">
+            <div className="overflow-hidden rounded-3xl border border-[#CFE5F7] bg-white p-5 dark:border-slate-700/70 dark:bg-slate-900/80">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-[#0284C7] dark:text-sky-400">
                     Tema Bab {chapterData.chapter}
                   </p>
-                  <h2 className="mt-0.5 text-base font-bold text-[#0F2942] dark:text-slate-100">
+                  <h2 className="mt-0.5 break-words text-base font-bold text-sky-950 dark:text-slate-100">
                     {prompt.theme}
                   </h2>
                 </div>
@@ -155,15 +155,15 @@ export function SakubunView({
                     setResult(null);
                     setErrorMsg(null);
                   }}
-                  className="inline-flex min-h-[38px] items-center rounded-xl border border-[#CFE5F7] bg-[#F4F9FD] px-3 text-xs font-semibold text-[#0369A1] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700"
+                  className="inline-flex min-h-[38px] max-w-full items-center rounded-xl border border-[#CFE5F7] bg-[#F4F9FD] px-3 py-1.5 text-left text-xs font-semibold text-[#0369A1] hover:bg-[#EAF4FC] dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700"
                 >
                   Isi Contoh (Ada Kesalahan)
                 </button>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-[#294B6A] dark:text-slate-300">
+              <p className="mt-2 break-words text-sm leading-relaxed text-slate-800 dark:text-slate-300">
                 {prompt.instruction}
               </p>
-              <ul className="mt-3 space-y-1 border-t border-[#EAF4FC] pt-3 text-xs text-[#4F6E8C] dark:border-slate-800 dark:text-slate-400">
+              <ul className="mt-3 space-y-1 break-words border-t border-[#EAF4FC] pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
                 {prompt.tips.map((tip) => (
                   <li key={tip}>· {tip}</li>
                 ))}

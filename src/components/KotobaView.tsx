@@ -737,15 +737,19 @@ export function KotobaView({
                           setIsFlipped((prev) => !prev);
                         }
                       }}
-                      className={`card-flip-inner relative min-h-[330px] w-full cursor-pointer rounded-3xl transform-style-preserve-3d focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0284C7] sm:min-h-[360px] ${
+                      className={`card-flip-inner relative grid h-auto min-h-[320px] w-full cursor-pointer rounded-3xl transform-style-preserve-3d focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0284C7] sm:min-h-[350px] ${
                         isFlipped ? 'rotate-y-180' : ''
                       }`}
                     >
                       {/* FRONT */}
-                      <div className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#CFE5F7] bg-white p-6 shadow-md shadow-[#0284C7]/8 dark:border-slate-700/80 dark:bg-[#131D31] dark:shadow-slate-950/60 sm:p-8">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="text-xs font-medium text-[#4F6E8C] dark:text-slate-400">
+                      <div
+                        className={`backface-hidden col-start-1 row-start-1 flex h-full min-h-[320px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-white/80 bg-white/65 p-5 shadow-lg shadow-sky-900/5 backdrop-blur-xl sm:min-h-[350px] sm:p-7 dark:border-slate-700/80 dark:bg-[#131D31] dark:shadow-slate-950/60 ${
+                          isFlipped ? 'pointer-events-none' : ''
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <span className="text-xs font-medium text-slate-700 dark:text-slate-400">
                               Bab {currentCard.chapter} ·{' '}
                               {currentCard.kanji ? 'Kanji & Kana' : 'Kana'}
                             </span>
@@ -760,10 +764,10 @@ export function KotobaView({
                                 : onSpeak(currentCard.kana, wordAudioId);
                             }}
                             aria-label={`Putar audio ${currentCard.kana}`}
-                            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
+                            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
                               isWordPlaying
                                 ? 'bg-[#0284C7] text-white'
-                                : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8] dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30'
+                                : 'border border-white/80 bg-sky-100/80 text-sky-900 hover:bg-sky-200/80 dark:border-transparent dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30'
                             }`}
                           >
                             {isWordPlaying ? (
@@ -778,37 +782,53 @@ export function KotobaView({
                           </button>
                         </div>
 
-                        <div className="my-auto py-6 text-center">
+                        <div className="my-auto min-w-0 py-6 text-center">
                           {currentCard.kanji ? (
                             <>
                               {showFurigana && (
-                                <p className="font-jp mb-1 text-lg font-medium text-[#0284C7] dark:text-sky-300">
+                                <p className="font-jp mb-1.5 max-w-full break-words text-base font-medium text-[#0369A1] [overflow-wrap:anywhere] sm:text-lg dark:text-sky-300">
                                   {currentCard.kana}
                                 </p>
                               )}
-                              <p className="font-jp text-4xl font-bold tracking-wide text-[#0F2942] dark:text-white sm:text-5xl">
+                              <p
+                                className={`font-jp max-w-full break-words font-bold leading-snug tracking-wide text-sky-950 [overflow-wrap:anywhere] dark:text-white ${
+                                  currentCard.kanji.length >= 8
+                                    ? 'text-xl sm:text-2xl'
+                                    : 'text-3xl sm:text-4xl'
+                                }`}
+                              >
                                 {currentCard.kanji}
                               </p>
                             </>
                           ) : (
-                            <p className="font-jp text-3xl font-bold tracking-wide text-[#0F2942] dark:text-white sm:text-5xl">
+                            <p
+                              className={`font-jp max-w-full break-words font-bold leading-snug tracking-wide text-sky-950 [overflow-wrap:anywhere] dark:text-white ${
+                                currentCard.kana.length >= 8
+                                  ? 'text-xl sm:text-2xl'
+                                  : 'text-2xl sm:text-4xl'
+                              }`}
+                            >
                               {currentCard.kana}
                             </p>
                           )}
                         </div>
 
-                        <div className="flex items-center justify-center gap-2 text-xs text-[#4F6E8C] dark:text-slate-400">
-                          <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Ketuk kartu untuk membalik & melihat arti</span>
+                        <div className="mt-4 flex items-center justify-center gap-2 border-t border-sky-900/10 pt-3.5 text-center text-xs font-medium text-slate-600 dark:border-slate-700/70 dark:text-slate-400">
+                          <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Ketuk kartu untuk membalik &amp; melihat arti</span>
                         </div>
                       </div>
 
                       {/* BACK */}
-                      <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border border-[#9ACCF0] bg-[#EAF4FC] p-6 shadow-md shadow-[#0284C7]/12 dark:border-sky-500/40 dark:bg-[#16223D] dark:shadow-slate-950/70 sm:p-8">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="text-xs font-medium text-[#0369A1] dark:text-sky-300">
-                              Bab {currentCard.chapter} · Arti & Contoh
+                      <div
+                        className={`backface-hidden rotate-y-180 col-start-1 row-start-1 flex h-full min-h-[320px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-white/85 bg-gradient-to-br from-sky-100/75 via-white/70 to-blue-50/70 p-5 shadow-lg shadow-sky-900/8 backdrop-blur-xl sm:min-h-[350px] sm:p-7 dark:border-sky-500/40 dark:bg-none dark:bg-[#16223D] dark:shadow-slate-950/70 ${
+                          !isFlipped ? 'pointer-events-none' : ''
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold text-sky-900 dark:text-sky-300">
+                              Bab {currentCard.chapter} · Arti &amp; Contoh
                             </span>
                             <MemoryStatusBadge status={currentStatus} />
                           </div>
@@ -821,10 +841,10 @@ export function KotobaView({
                                 : onSpeak(currentCard.kana, wordAudioId);
                             }}
                             aria-label={`Putar pelafalan ${currentCard.kana}`}
-                            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
+                            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
                               isWordPlaying
                                 ? 'bg-[#0369A1] text-white'
-                                : 'bg-white text-[#0369A1] hover:bg-[#F4F9FD] dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700'
+                                : 'border border-white/80 bg-white/80 text-sky-900 hover:bg-white dark:border-transparent dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700'
                             }`}
                           >
                             {isWordPlaying ? (
@@ -839,35 +859,35 @@ export function KotobaView({
                           </button>
                         </div>
 
-                        <div className="my-auto space-y-2.5 py-3 text-center">
-                          <div>
+                        <div className="my-auto min-w-0 space-y-3 py-4 text-center">
+                          <div className="min-w-0">
                             {currentCard.kanji && showFurigana && (
-                              <p className="font-jp text-base font-medium text-[#0284C7] dark:text-sky-300">
+                              <p className="font-jp max-w-full break-words text-sm font-medium text-[#0369A1] [overflow-wrap:anywhere] sm:text-base dark:text-sky-300">
                                 {currentCard.kana}
                               </p>
                             )}
-                            <p className="font-jp text-2xl font-bold text-[#0F2942] dark:text-white sm:text-3xl">
+                            <p className="font-jp max-w-full break-words text-xl font-bold leading-snug text-sky-950 [overflow-wrap:anywhere] sm:text-2xl dark:text-white">
                               {currentCard.kanji ?? currentCard.kana}
                             </p>
-                            <p className="mt-0.5 text-xs font-medium text-[#4F6E8C] dark:text-slate-300">
+                            <p className="mt-1 max-w-full break-words text-xs font-medium text-slate-600 dark:text-slate-300">
                               {currentCard.romaji}
                             </p>
                           </div>
 
-                          <p className="text-lg font-bold text-[#0F2942] dark:text-white sm:text-xl">
+                          <p className="max-w-full break-words text-base font-bold text-slate-800 sm:text-xl dark:text-white">
                             {currentCard.meaning}
                           </p>
 
-                          <div className="mx-auto mt-3 max-w-md rounded-2xl bg-white/95 px-4 py-3 text-left dark:bg-slate-900/75">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="space-y-1">
-                                <p className="font-jp text-base leading-loose text-[#0F2942] dark:text-slate-100">
+                          <div className="mx-auto mt-3 w-full max-w-md overflow-hidden rounded-2xl border border-white/80 bg-white/75 px-4 py-3 text-left shadow-sm shadow-sky-900/5 dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-none">
+                            <div className="flex items-start justify-between gap-2.5">
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <p className="font-jp break-words text-sm leading-loose text-sky-950 [overflow-wrap:anywhere] sm:text-base dark:text-slate-100">
                                   <RubyText
                                     segments={currentCard.exampleSegments}
                                     showFurigana={showFurigana}
                                   />
                                 </p>
-                                <p className="text-xs text-[#4F6E8C] dark:text-slate-400">
+                                <p className="break-words text-xs leading-relaxed text-slate-700 dark:text-slate-400">
                                   {currentCard.exampleId}
                                 </p>
                               </div>
@@ -887,7 +907,7 @@ export function KotobaView({
                                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
                                   isExamplePlaying
                                     ? 'bg-[#0284C7] text-white'
-                                    : 'bg-[#E5F1FA] text-[#0369A1] hover:bg-[#D2E8F8] dark:bg-sky-500/20 dark:text-sky-300'
+                                    : 'bg-sky-100/90 text-sky-900 hover:bg-sky-200/80 dark:bg-sky-500/20 dark:text-sky-300'
                                 }`}
                               >
                                 {isExamplePlaying ? (
@@ -903,8 +923,8 @@ export function KotobaView({
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-center gap-2 text-xs text-[#0369A1] dark:text-sky-300">
-                          <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <div className="mt-5 flex items-center justify-center gap-2 border-t border-sky-900/10 pt-3.5 text-center text-xs font-medium text-sky-900 dark:border-sky-500/20 dark:text-sky-300">
+                          <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>Ketuk kartu untuk kembali ke depan</span>
                         </div>
                       </div>
@@ -912,8 +932,8 @@ export function KotobaView({
                   </div>
 
                   {/* 4-Level Memory Status Buttons */}
-                  <div className="space-y-2 rounded-2xl border border-[#CFE5F7] bg-white p-3.5 dark:border-slate-700/80 dark:bg-[#131D31]">
-                    <p className="text-[11px] font-medium text-[#4F6E8C] dark:text-slate-400">
+                  <div className="mt-2 space-y-2.5 rounded-2xl border border-white/80 bg-white/65 p-4 shadow-lg shadow-sky-900/5 backdrop-blur-xl dark:border-slate-700/80 dark:bg-[#131D31] dark:shadow-none">
+                    <p className="text-xs font-medium text-slate-700 dark:text-slate-400">
                       Tandai tingkat penguasaan (otomatis lanjut ke kartu berikutnya):
                     </p>
                     <MemoryStatusButtons

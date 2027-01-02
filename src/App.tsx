@@ -599,8 +599,8 @@ export default function App() {
 
   return (
     <div
-      className={`relative min-h-screen text-[#0F2942] transition-colors duration-300 dark:text-slate-100 ${
-        isHome ? 'sky-home-bg' : 'bg-[#F4F9FD] dark:bg-[#0B1220]'
+      className={`relative min-h-screen overflow-x-clip text-sky-950 transition-colors duration-300 dark:text-slate-100 ${
+        isHome ? 'sky-home-bg' : 'sora-liquid-bg'
       }`}
     >
       {/* Animated clouds, wind streaks & sakura/leaves ONLY on Beranda */}
@@ -610,8 +610,8 @@ export default function App() {
       <header
         className={`relative z-20 border-b transition-colors duration-300 ${
           isHome
-            ? 'border-white/70 bg-white/55 backdrop-blur-md dark:border-slate-700/50 dark:bg-[#0F172A]/60'
-            : 'border-[#DCECF8] bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0F172A]/90'
+            ? 'border-white/80 bg-white/60 shadow-lg shadow-sky-900/5 backdrop-blur-xl dark:border-slate-700/50 dark:bg-[#0F172A]/60 dark:shadow-none'
+            : 'border-white/80 bg-white/65 shadow-lg shadow-sky-900/5 backdrop-blur-xl dark:border-slate-800 dark:bg-[#0F172A]/90 dark:shadow-none'
         }`}
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2.5 px-4 sm:px-6">
@@ -930,7 +930,7 @@ export default function App() {
       {isMinnaSection && (
         <nav
           aria-label="Navigasi materi Minna no Nihongo"
-          className="pb-safe fixed bottom-0 left-0 right-0 z-40 border-t border-[#DCECF8] bg-white/95 backdrop-blur-md transition-colors duration-300 dark:border-slate-800 dark:bg-[#0F172A]/95"
+          className="pb-safe fixed bottom-0 left-0 right-0 z-40 border-t border-white/80 bg-white/65 shadow-[0_-8px_24px_-6px_rgba(12,74,110,0.08)] backdrop-blur-xl transition-colors duration-300 dark:border-slate-800 dark:bg-[#0F172A]/95 dark:shadow-none"
         >
           <div className="mx-auto grid h-16 max-w-6xl grid-cols-5 items-center px-1 sm:px-4">
             {MINNA_BOTTOM_NAV_ITEMS.map((item) => {
