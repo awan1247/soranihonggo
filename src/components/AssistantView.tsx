@@ -148,10 +148,84 @@ function savePersonaHistory(
   messages: AssistantMessage[]
 ): void {
   try {
-    localStorage.setItem(STORAGE_KEYS[persona], JSON.stringify(messages.slice(-60)));
+    const persistable = messages.filter((m) => !m.isError).slice(-60);
+    localStorage.setItem(STORAGE_KEYS[persona], JSON.stringify(persistable));
   } catch {
     // Ignore storage quota errors
   }
+}
+
+function writeAscii(view: DataView, offset: number, value: string): void {
+  for (let i = 0; i < value.length; i += 1) {
+    view.setUint8(offset + i, value.charCodeAt(i));
+  }
+}
+
+function base64ToWavBlobUrl(audioBase64: string, mimeType?: string): string {
+  const binary = atob(audioBase64);
+  const rawBytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    rawBytes[i] = binary.charCodeAt(i);
+  }
+
+  // Gemini 3.8 unary TTS already includes a 44-byte RIFF WAV header.
+  // Only prepend a 44-byte PCM->WAV header if the payload is headerless raw PCM.
+  const hasRiffHeader =
+    rawBytes.length >= 4 &&
+    rawBytes[0] === 0x52 && // R
+    rawBytes[1] === 0x49 && // I
+    rawBytes[2] === 0x46 && // F
+    rawBytes[3] === 0x46;   // F
+
+  let wavBlob: Blob;
+  if (hasRiffHeader) {
+    wavBlob = new Blob([rawBytes], { type: 'audio/wav' });
+  } else {
+    const normalizedMime = (mimeType || '').toLowerCase();
+    const rateMatch = normalizedMime.match(/rate=(\d+)/);
+    const sampleRate = rateMatch ? Number(rateMatch[1]) || 24000 : 24000;
+    const channels = 1;
+    const bitsPerSample = 16;
+    const byteRate = (sampleRate * channels * bitsPerSample) / 8;
+    const blockAlign = (channels * bitsPerSample) / 8;
+
+    const header = new ArrayBuffer(44);
+    const view = new DataView(header);
+    writeAscii(view, 0, 'RIFF');
+    view.setUint32(4, 36 + rawBytes.byteLength, true);
+    writeAscii(view, 8, 'WAVE');
+    writeAscii(view, 12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, channels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, byteRate, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, bitsPerSample, true);
+    writeAscii(view, 36, 'data');
+    view.setUint32(40, rawBytes.byteLength, true);
+
+    wavBlob = new Blob([header, rawBytes], { type: 'audio/wav' });
+  }
+
+  return URL.createObjectURL(wavBlob);
+}
+
+function extractApiErrorMessage(payload: unknown, fallback: string): string {
+  if (!payload || typeof payload !== 'object') return fallback;
+  const obj = payload as {
+    rawError?: unknown;
+    error?: unknown;
+    message?: unknown;
+  };
+  if (typeof obj.error === 'string' && obj.error.trim()) return obj.error.trim();
+  if (obj.error && typeof obj.error === 'object') {
+    const nestedMsg = (obj.error as { message?: unknown }).message;
+    if (typeof nestedMsg === 'string' && nestedMsg.trim()) return nestedMsg.trim();
+  }
+  if (typeof obj.rawError === 'string' && obj.rawError.trim()) return obj.rawError.trim();
+  if (typeof obj.message === 'string' && obj.message.trim()) return obj.message.trim();
+  return fallback;
 }
 
 export function AssistantView({
@@ -183,6 +257,7 @@ export function AssistantView({
   const [loadingAudioId, setLoadingAudioId] = useState<string | null>(null);
   const [playingGeminiId, setPlayingGeminiId] = useState<string | null>(null);
   const [fallbackNoteId, setFallbackNoteId] = useState<string | null>(null);
+  const [ttsErrors, setTtsErrors] = useState<Record<string, string>>({});
 
   // Microphone recognition state
   const [micLang, setMicLang] = useState<'ja-JP' | 'id-ID'>('ja-JP');
@@ -228,13 +303,20 @@ export function AssistantView({
     onStopFallbackAudio();
   }, [onStopFallbackAudio]);
 
-  // Clean up audio & mic on unmount
+  // Clean up audio, object URLs & mic on unmount
   useEffect(() => {
+    const cache = audioCacheRef.current;
     return () => {
       if (geminiAudioRef.current) {
         geminiAudioRef.current.pause();
         geminiAudioRef.current = null;
       }
+      cache.forEach((url) => {
+        if (url.startsWith('blob:')) {
+          URL.revokeObjectURL(url);
+        }
+      });
+      cache.clear();
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
@@ -308,6 +390,12 @@ export function AssistantView({
 
       setLoadingAudioId(msg.id);
       setFallbackNoteId(null);
+      setTtsErrors((prev) => {
+        if (!(msg.id in prev)) return prev;
+        const next = { ...prev };
+        delete next[msg.id];
+        return next;
+      });
       try {
         const res = await fetch('/api/assistant/tts', {
           method: 'POST',
@@ -318,30 +406,52 @@ export function AssistantView({
           }),
         });
 
-        if (!res.ok) {
-          throw new Error('TTS unavailable');
+        let payload: unknown = null;
+        try {
+          payload = await res.json();
+        } catch {
+          payload = null;
         }
 
-        const data = (await res.json()) as {
+        if (!res.ok) {
+          throw new Error(
+            extractApiErrorMessage(payload, `HTTP ${res.status}: TTS tidak tersedia.`)
+          );
+        }
+
+        const data = (payload || {}) as {
           audioBase64?: string;
           mimeType?: string;
         };
         if (!data.audioBase64) {
-          throw new Error('Empty audio payload');
+          throw new Error('Server mengembalikan data audio kosong.');
         }
 
-        const dataUrl = `data:${data.mimeType || 'audio/wav'};base64,${data.audioBase64}`;
-        audioCacheRef.current.set(msg.id, dataUrl);
+        const wavObjectUrl = base64ToWavBlobUrl(data.audioBase64, data.mimeType);
+        const prevUrl = audioCacheRef.current.get(msg.id);
+        if (prevUrl && prevUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(prevUrl);
+        }
+        audioCacheRef.current.set(msg.id, wavObjectUrl);
         setLoadingAudioId(null);
 
-        const played = await playGeminiAudioDataUrl(msg.id, dataUrl);
+        const played = await playGeminiAudioDataUrl(msg.id, wavObjectUrl);
         if (!played) {
           setFallbackNoteId(msg.id);
+          setTtsErrors((prev) => ({
+            ...prev,
+            [msg.id]: 'Browser memblokir atau gagal memutar WAV Gemini.',
+          }));
           onSpeakFallback(targetText, fallbackId, 0.92);
         }
-      } catch {
+      } catch (err: unknown) {
+        const errMsg =
+          err instanceof Error && err.message
+            ? err.message
+            : 'Gagal memuat suara natural Gemini.';
         setLoadingAudioId(null);
         setFallbackNoteId(msg.id);
+        setTtsErrors((prev) => ({ ...prev, [msg.id]: errMsg }));
         onSpeakFallback(targetText, fallbackId, 0.92);
       }
     },
@@ -378,10 +488,13 @@ export function AssistantView({
     setSending(true);
 
     try {
-      const apiHistory = nextHistory.slice(-10).map((m) => ({
-        role: m.role,
-        text: m.role === 'assistant' ? `${m.japanese ?? ''} — ${m.indonesian ?? m.text}` : m.text,
-      }));
+      const apiHistory = nextHistory
+        .filter((m) => !m.isError)
+        .slice(-10)
+        .map((m) => ({
+          role: m.role,
+          text: m.role === 'assistant' ? `${m.japanese ?? ''} — ${m.indonesian ?? m.text}` : m.text,
+        }));
 
       const res = await fetch('/api/assistant/chat', {
         method: 'POST',
@@ -393,25 +506,51 @@ export function AssistantView({
         }),
       });
 
-      const data = await res.json();
+      let data: unknown = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
       if (!res.ok) {
-        setChatError(
-          typeof data?.error === 'string'
-            ? data.error
-            : 'Gagal menghubungi Asisten AI. Silakan coba lagi.'
+        const realError = extractApiErrorMessage(
+          data,
+          `HTTP ${res.status}: Gagal menghubungi Asisten AI.`
         );
+        setChatError(realError);
+        const errorBubble: AssistantMessage = {
+          id: `err-${Date.now()}`,
+          role: 'assistant',
+          persona,
+          text: realError,
+          indonesian: realError,
+          isError: true,
+          createdAt: new Date().toISOString(),
+        };
+        setHistories((prev) => ({
+          ...prev,
+          [persona]: [...prev[persona], errorBubble],
+        }));
         return;
       }
+
+      const parsed = (data || {}) as {
+        japanese?: string;
+        romaji?: string;
+        indonesian?: string;
+        tip?: string;
+      };
 
       const assistantMsg: AssistantMessage = {
         id: `ai-${Date.now()}`,
         role: 'assistant',
         persona,
-        text: data.japanese || data.indonesian || '',
-        japanese: data.japanese || '',
-        romaji: data.romaji || '',
-        indonesian: data.indonesian || '',
-        tip: data.tip || undefined,
+        text: parsed.japanese || parsed.indonesian || '',
+        japanese: parsed.japanese || '',
+        romaji: parsed.romaji || '',
+        indonesian: parsed.indonesian || '',
+        tip: parsed.tip || undefined,
         createdAt: new Date().toISOString(),
       };
 
@@ -423,10 +562,25 @@ export function AssistantView({
       if (autoSpeak && assistantMsg.japanese) {
         void speakAssistantMessage(assistantMsg);
       }
-    } catch {
-      setChatError(
-        'Tidak dapat terhubung ke server. Periksa koneksi internetmu lalu coba lagi.'
-      );
+    } catch (err: unknown) {
+      const networkError =
+        err instanceof Error && err.message
+          ? `Gagal terhubung ke server: ${err.message}`
+          : 'Tidak dapat terhubung ke server. Periksa koneksi internetmu lalu coba lagi.';
+      setChatError(networkError);
+      const errorBubble: AssistantMessage = {
+        id: `err-${Date.now()}`,
+        role: 'assistant',
+        persona,
+        text: networkError,
+        indonesian: networkError,
+        isError: true,
+        createdAt: new Date().toISOString(),
+      };
+      setHistories((prev) => ({
+        ...prev,
+        [persona]: [...prev[persona], errorBubble],
+      }));
     } finally {
       setSending(false);
     }
@@ -491,6 +645,13 @@ export function AssistantView({
   const handleClearCurrentChat = () => {
     stopAllAudio();
     setChatError(null);
+    setTtsErrors({});
+    audioCacheRef.current.forEach((url) => {
+      if (url.startsWith('blob:')) {
+        URL.revokeObjectURL(url);
+      }
+    });
+    audioCacheRef.current.clear();
     setHistories((prev) => ({
       ...prev,
       [persona]: [PERSONA_META[persona].greeting],
@@ -675,6 +836,28 @@ export function AssistantView({
               );
             }
 
+            if (msg.isError) {
+              return (
+                <div key={msg.id} className="flex items-start gap-2.5 sm:gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="font-jp mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-sm font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+                  >
+                    !
+                  </span>
+                  <div
+                    role="alert"
+                    className="min-w-0 max-w-[88%] flex-1 overflow-hidden break-words rounded-2xl rounded-tl-md border border-rose-200 bg-rose-50/95 p-3.5 text-xs leading-relaxed text-rose-900 shadow-sm sm:max-w-[80%] dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-200"
+                  >
+                    <p className="font-bold">Gagal terhubung ke server Gemini:</p>
+                    <p className="mt-1 font-mono text-[11px] break-words [overflow-wrap:anywhere]">
+                      {msg.text}
+                    </p>
+                  </div>
+                </div>
+              );
+            }
+
             return (
               <div key={msg.id} className="flex items-start gap-2.5 sm:gap-3">
                 <span
@@ -722,45 +905,52 @@ export function AssistantView({
 
                   {/* Audio Replay Bar */}
                   {msg.japanese && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        disabled={isLoadingAudio}
-                        onClick={() => void speakAssistantMessage(msg)}
-                        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors disabled:opacity-75 ${
-                          isPlaying
-                            ? 'bg-[#0284C7] text-white'
-                            : 'bg-sky-100/90 text-sky-900 hover:bg-sky-200/80 dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30'
-                        }`}
-                      >
-                        {isLoadingAudio ? (
-                          <>
-                            <Loader2
-                              className="h-3.5 w-3.5 animate-spin"
-                              aria-hidden="true"
-                            />
-                            <span>Menyiapkan suara...</span>
-                          </>
-                        ) : isPlaying ? (
-                          <>
-                            <Square
-                              className="h-3 w-3 fill-current"
-                              aria-hidden="true"
-                            />
-                            <span>Hentikan</span>
-                          </>
-                        ) : (
-                          <>
-                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Putar Ulang ({PERSONA_META[msg.persona].voiceLabel})</span>
-                          </>
-                        )}
-                      </button>
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={isLoadingAudio}
+                          onClick={() => void speakAssistantMessage(msg)}
+                          className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors disabled:opacity-75 ${
+                            isPlaying
+                              ? 'bg-[#0284C7] text-white'
+                              : 'bg-sky-100/90 text-sky-900 hover:bg-sky-200/80 dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30'
+                          }`}
+                        >
+                          {isLoadingAudio ? (
+                            <>
+                              <Loader2
+                                className="h-3.5 w-3.5 animate-spin"
+                                aria-hidden="true"
+                              />
+                              <span>Menyiapkan suara...</span>
+                            </>
+                          ) : isPlaying ? (
+                            <>
+                              <Square
+                                className="h-3 w-3 fill-current"
+                                aria-hidden="true"
+                              />
+                              <span>Hentikan</span>
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Putar Ulang ({PERSONA_META[msg.persona].voiceLabel})</span>
+                            </>
+                          )}
+                        </button>
 
-                      {showFallbackNote && (
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Suara cadangan aktif
-                        </span>
+                        {showFallbackNote && (
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Suara cadangan aktif
+                          </span>
+                        )}
+                      </div>
+                      {ttsErrors[msg.id] && (
+                        <p className="break-words rounded-lg bg-amber-50/90 px-2.5 py-1.5 font-mono text-[10px] leading-snug text-amber-900 [overflow-wrap:anywhere] dark:bg-amber-950/40 dark:text-amber-200">
+                          TTS: {ttsErrors[msg.id]}
+                        </p>
                       )}
                     </div>
                   )}
@@ -776,7 +966,7 @@ export function AssistantView({
             </div>
           )}
 
-          {chatError && (
+          {chatError && !messages.some((m) => m.isError && m.text === chatError) && (
             <div
               role="alert"
               className="rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-xs leading-relaxed text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200"

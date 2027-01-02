@@ -24,6 +24,7 @@ export interface AssistantMessage {
   romaji?: string;
   indonesian?: string;
   tip?: string;
+  isError?: boolean;
   createdAt: string;
 }
 

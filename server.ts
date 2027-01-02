@@ -26,6 +26,117 @@ const audioAi = new GoogleGenAI({
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
+function redactSecrets(text: string): string {
+  return text
+    .replace(/([?&]key=)[^&\s"']+/gi, '$1[REDACTED]')
+    .replace(/AQ\.[A-Za-z0-9._-]+/g, '[REDACTED]')
+    .replace(/AIza[A-Za-z0-9_-]+/g, '[REDACTED]');
+}
+
+function extractGoogleError(err: unknown, fallback: string): { status: number; message: string } {
+  let status = 500;
+  let message = fallback;
+
+  if (err && typeof err === 'object') {
+    const obj = err as {
+      status?: unknown;
+      statusCode?: unknown;
+      code?: unknown;
+      message?: unknown;
+      error?: { message?: unknown; code?: unknown; status?: unknown };
+    };
+
+    const rawStatus = obj.status ?? obj.statusCode ?? obj.error?.code;
+    if (typeof rawStatus === 'number' && rawStatus >= 400 && rawStatus <= 599) {
+      status = rawStatus;
+    }
+
+    const directMsg =
+      typeof obj.error?.message === 'string' && obj.error.message.trim()
+        ? obj.error.message.trim()
+        : typeof obj.message === 'string' && obj.message.trim()
+        ? obj.message.trim()
+        : '';
+
+    if (directMsg) {
+      // Unwrap JSON error payload strings returned by the SDK if present
+      const jsonStart = directMsg.indexOf('{');
+      if (jsonStart !== -1) {
+        try {
+          const parsed = JSON.parse(directMsg.slice(jsonStart)) as {
+            error?: { message?: unknown; code?: unknown };
+            message?: unknown;
+          };
+          if (typeof parsed.error?.code === 'number' && parsed.error.code >= 400 && parsed.error.code <= 599) {
+            status = parsed.error.code;
+          }
+          if (typeof parsed.error?.message === 'string' && parsed.error.message.trim()) {
+            message = parsed.error.message.trim();
+          } else if (typeof parsed.message === 'string' && parsed.message.trim()) {
+            message = parsed.message.trim();
+          } else {
+            message = directMsg;
+          }
+        } catch {
+          message = directMsg;
+        }
+      } else {
+        message = directMsg;
+      }
+    }
+  }
+
+  return { status, message: redactSecrets(message).slice(0, 600) };
+}
+
+function createWavHeader(dataLength: number, sampleRate = 24000, channels = 1, bitsPerSample = 16): Buffer {
+  const byteRate = (sampleRate * channels * bitsPerSample) / 8;
+  const blockAlign = (channels * bitsPerSample) / 8;
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + dataLength, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16); // PCM chunk size
+  header.writeUInt16LE(1, 20); // PCM format
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(dataLength, 40);
+  return header;
+}
+
+function ensureWavBuffer(rawBuffer: Buffer, mimeType?: string): { buffer: Buffer; mimeType: string } {
+  const hasRiffHeader =
+    rawBuffer.length >= 4 &&
+    rawBuffer[0] === 0x52 && // R
+    rawBuffer[1] === 0x49 && // I
+    rawBuffer[2] === 0x46 && // F
+    rawBuffer[3] === 0x46;   // F
+
+  if (hasRiffHeader) {
+    return { buffer: rawBuffer, mimeType: 'audio/wav' };
+  }
+
+  const normalizedMime = (mimeType || '').toLowerCase();
+  const isRawPcm =
+    !normalizedMime ||
+    normalizedMime.includes('l16') ||
+    normalizedMime.includes('pcm');
+
+  if (isRawPcm) {
+    const rateMatch = normalizedMime.match(/rate=(\d+)/);
+    const sampleRate = rateMatch ? Number(rateMatch[1]) || 24000 : 24000;
+    const header = createWavHeader(rawBuffer.length, sampleRate, 1, 16);
+    return { buffer: Buffer.concat([header, rawBuffer]), mimeType: 'audio/wav' };
+  }
+
+  return { buffer: rawBuffer, mimeType: mimeType || 'audio/wav' };
+}
+
 const SAKUBUN_RESPONSE_SCHEMA = {
   type: 'object',
   properties: {
@@ -330,21 +441,13 @@ Tugasmu:
     });
   } catch (err: unknown) {
     console.error('Assistant chat error:', err);
-    const msg = err instanceof Error ? err.message : '';
-    if (msg.includes('API_KEY_INVALID') || msg.includes('403') || msg.includes('PERMISSION_DENIED')) {
-      res.status(403).json({
-        error: 'API key tidak valid atau belum diizinkan. Periksa di panel Settings > Secrets.',
-      });
-      return;
-    }
-    if (msg.includes('RESOURCE_EXHAUSTED') || msg.includes('429')) {
-      res.status(429).json({
-        error: 'Kuota API Gemini sedang penuh sementara. Coba lagi sebentar ya.',
-      });
-      return;
-    }
-    res.status(500).json({
-      error: 'Gagal menghubungi Asisten AI saat ini. Coba beberapa saat lagi.',
+    const { status, message } = extractGoogleError(
+      err,
+      'Gagal menghubungi Asisten AI saat ini. Coba beberapa saat lagi.'
+    );
+    res.status(status).json({
+      error: message,
+      rawError: message,
     });
   }
 });
@@ -406,22 +509,23 @@ app.post('/api/assistant/tts', async (req, res) => {
       return;
     }
 
+    const rawBuffer = Buffer.from(audio.data, 'base64');
+    const wavResult = ensureWavBuffer(rawBuffer, audio.mime_type);
+
     res.json({
-      audioBase64: audio.data,
-      mimeType: audio.mime_type || 'audio/wav',
+      audioBase64: wavResult.buffer.toString('base64'),
+      mimeType: wavResult.mimeType,
       voice,
     });
   } catch (err: unknown) {
     console.error('Assistant TTS error:', err);
-    const msg = err instanceof Error ? err.message : '';
-    if (msg.includes('API_KEY_INVALID') || msg.includes('403') || msg.includes('PERMISSION_DENIED')) {
-      res.status(403).json({
-        error: 'API key tidak valid untuk layanan audio Gemini.',
-      });
-      return;
-    }
-    res.status(502).json({
-      error: 'Gagal membuat suara natural Gemini.',
+    const { status, message } = extractGoogleError(
+      err,
+      'Gagal membuat suara natural Gemini.'
+    );
+    res.status(status === 500 ? 502 : status).json({
+      error: message,
+      rawError: message,
     });
   }
 });
