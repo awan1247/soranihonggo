@@ -11,6 +11,12 @@ import {
   sanitizeMemoryStatusMap,
   type MemoryStatusMap,
 } from './memoryStatus';
+import {
+  createDefaultReminderSettings,
+  reminderSettingsEqual,
+  sanitizeReminderSettings,
+  type ReminderSettings,
+} from './reminders';
 
 export interface QuizScoreRecord {
   id: string;
@@ -29,6 +35,7 @@ export interface LocalProgressSnapshot {
   completedChapters: number[];
   quizScores: QuizScoreRecord[];
   studyGoals: StudyGoalsState;
+  reminderSettings?: ReminderSettings;
   selectedMinnaChapter: number;
   showFurigana: boolean;
   updatedAtMs: number;
@@ -336,6 +343,10 @@ export function mergeLocalAndCloud(
   const syncedMasteredIds = Array.from(combinedMastered).slice(0, MAX_MASTERED);
 
   const studyGoals = mergeStudyGoals(local.studyGoals, cloud.studyGoals, preferCloud);
+  const localReminder = local.reminderSettings ?? createDefaultReminderSettings();
+  const cloudReminder = cloud.reminderSettings;
+  const mergedReminder =
+    cloudReminder && preferCloud ? cloudReminder : localReminder;
 
   const merged: LocalProgressSnapshot = {
     masteredIds: syncedMasteredIds,
@@ -343,6 +354,7 @@ export function mergeLocalAndCloud(
     completedChapters,
     quizScores,
     studyGoals,
+    reminderSettings: mergedReminder,
     selectedMinnaChapter: preferCloud
       ? cloud.selectedMinnaChapter
       : local.selectedMinnaChapter,
@@ -356,9 +368,13 @@ export function mergeLocalAndCloud(
   const cloudHasAllMemory = Object.entries(local.memoryStatusMap).every(
     ([id, st]) => cloud.memoryStatusMap[id] === st
   );
+  const cloudHasReminder =
+    cloudReminder !== undefined &&
+    reminderSettingsEqual(localReminder, cloudReminder);
   const cloudHasAll =
     local.masteredIds.every((id) => cloudMasteredSet.has(id)) &&
     cloudHasAllMemory &&
+    cloudHasReminder &&
     local.completedChapters.every((ch) => cloudChapterSet.has(ch)) &&
     local.quizScores.every((s) => cloudScoreSet.has(s.id)) &&
     local.studyGoals.dailyCounts.kotoba <= cloud.studyGoals.dailyCounts.kotoba &&
@@ -392,6 +408,9 @@ export async function fetchCloudProgress(
       completedChapters: sanitizeCompletedChapters(data.completedChapters),
       quizScores: sanitizeQuizScores(data.quizScores),
       studyGoals: sanitizeStudyGoals(data.studyGoals),
+      reminderSettings: data.reminderSettings
+        ? sanitizeReminderSettings(data.reminderSettings)
+        : undefined,
       selectedMinnaChapter,
       showFurigana: typeof data.showFurigana === 'boolean' ? data.showFurigana : true,
       updatedAtMs:
@@ -417,6 +436,7 @@ export async function saveCloudProgress(
     completedChapters: sanitizeCompletedChapters(snapshot.completedChapters),
     quizScores: sanitizeQuizScores(snapshot.quizScores),
     studyGoals: sanitizeStudyGoals(snapshot.studyGoals),
+    reminderSettings: sanitizeReminderSettings(snapshot.reminderSettings),
     selectedMinnaChapter:
       Number.isInteger(snapshot.selectedMinnaChapter) &&
       snapshot.selectedMinnaChapter >= 1 &&

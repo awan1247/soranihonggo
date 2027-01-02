@@ -10,7 +10,22 @@ export type TabId =
   | 'choukai'
   | 'dokkai'
   | 'sakubun'
-  | 'kamus';
+  | 'kamus'
+  | 'assistant';
+
+export type AssistantPersona = 'sora' | 'kumo';
+
+export interface AssistantMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  persona: AssistantPersona;
+  text: string;
+  japanese?: string;
+  romaji?: string;
+  indonesian?: string;
+  tip?: string;
+  createdAt: string;
+}
 
 export interface RubySegment {
   text: string;

@@ -16,6 +16,13 @@ const ai = new GoogleGenAI({
   httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
 });
 
+// Dedicated v1beta client for Gemini 3.8 TTS audio generation
+const audioAi = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  apiVersion: 'v1beta',
+  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+});
+
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
@@ -196,6 +203,226 @@ app.get('/api/tts', async (req, res) => {
   } catch (err) {
     console.error('TTS proxy error:', err);
     res.status(502).json({ error: 'Gagal memuat audio TTS.' });
+  }
+});
+
+const ASSISTANT_RESPONSE_SCHEMA = {
+  type: 'object',
+  properties: {
+    japanese: {
+      type: 'string',
+      description:
+        'Balasan utama dalam bahasa Jepang natural (gunakan kanji dasar disertai hiragana jika perlu agar mudah dibaca pemula). Bagian ini akan dibacakan sebagai suara audio.',
+    },
+    romaji: {
+      type: 'string',
+      description: 'Cara baca romaji singkat untuk kalimat bahasa Jepang di atas.',
+    },
+    indonesian: {
+      type: 'string',
+      description:
+        'Terjemahan bahasa Indonesia dari balasan bahasa Jepang ditambah penjelasan atau balasan ramah sesuai peran karakter.',
+    },
+    tip: {
+      type: 'string',
+      description:
+        'Opsional: catatan singkat tata bahasa, kosakata, atau koreksi kalimat jika pengguna sedang bertanya materi atau minta koreksi tugas.',
+    },
+  },
+  required: ['japanese', 'romaji', 'indonesian'],
+};
+
+app.post('/api/assistant/chat', async (req, res) => {
+  try {
+    const persona = req.body?.persona === 'kumo' ? 'kumo' : 'sora';
+    const message =
+      typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+    const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
+
+    if (!message) {
+      res.status(400).json({ error: 'Pesan tidak boleh kosong.' });
+      return;
+    }
+    if (message.length > 1500) {
+      res.status(400).json({
+        error: 'Pesan terlalu panjang (maksimal 1500 karakter).',
+      });
+      return;
+    }
+    if (!process.env.GEMINI_API_KEY) {
+      res.status(503).json({
+        error:
+          'Layanan Asisten AI belum dikonfigurasi. Periksa GEMINI_API_KEY di panel Settings > Secrets.',
+      });
+      return;
+    }
+
+    const systemInstruction =
+      persona === 'sora'
+        ? `Kamu adalah Sora (空), sahabat belajar bahasa Jepang cewek yang ramah, ceria, santai, dan suportif seperti teman sebaya di Jepang.
+Tugasmu:
+1. Temani pengguna mengobrol sehari-hari (Kaiwa) dan latihan bicara bahasa Jepang yang natural (level pemula–menengah / JLPT N5–N4).
+2. Di field "japanese", tulis balasan singkat yang natural dan hangat dalam bahasa Jepang (1–3 kalimat, cocok untuk dibacakan langsung sebagai audio).
+3. Di field "romaji", tulis cara baca romaji dari teks "japanese".
+4. Di field "indonesian", tulis terjemahan bahasa Indonesia yang akrab, ditambah dorongan kecil atau pertanyaan balik santai untuk melanjutkan percakapan.
+5. Jika pengguna meminta koreksi atau bertanya soal ungkapan, beri catatan singkat yang mudah dipahami di field "tip".`
+        : `Kamu adalah Kumo-sensei (雲先生), guru bahasa Jepang laki-laki yang tenang, sabar, sopan, dan teliti.
+Tugasmu:
+1. Bantu pengguna memahami materi sulit, membedah tata bahasa (Bunpou) dan partikel, mengoreksi Sakubun, serta membimbing tugas langkah demi langkah.
+2. Di field "japanese", tulis contoh kalimat/sapaan/penjelasan ringkas dalam bahasa Jepang yang sopan dan jelas (1–3 kalimat, cocok untuk dibacakan langsung sebagai audio).
+3. Di field "romaji", tulis cara baca romaji dari teks "japanese".
+4. Di field "indonesian", tulis terjemahan dan penjelasan sistematis dalam bahasa Indonesia yang tenang, sopan, dan mudah dipahami.
+5. Di field "tip", tulis poin penting pola kalimat, fungsi partikel, atau koreksi kesalahan langkah demi langkah jika relevan.`;
+
+    const sanitizedHistory = rawHistory
+      .slice(-10)
+      .filter(
+        (m: unknown): m is { role: 'user' | 'assistant'; text: string } =>
+          Boolean(m) &&
+          typeof m === 'object' &&
+          ((m as { role?: unknown }).role === 'user' ||
+            (m as { role?: unknown }).role === 'assistant') &&
+          typeof (m as { text?: unknown }).text === 'string' &&
+          (m as { text: string }).text.trim().length > 0
+      )
+      .map((m: { role: 'user' | 'assistant'; text: string }) => ({
+        role: m.role,
+        text: m.text.trim().slice(0, 800),
+      }));
+
+    const historyContext =
+      sanitizedHistory.length > 0
+        ? `Riwayat percakapan sebelumnya:\n${sanitizedHistory
+            .map((m: { role: 'user' | 'assistant'; text: string }) => `${m.role === 'user' ? 'Siswa' : persona === 'sora' ? 'Sora' : 'Kumo-sensei'}: ${m.text}`)
+            .join('\n')}\n\n`
+        : '';
+
+    const interaction = await ai.interactions.create({
+      model: 'gemini-helium',
+      system_instruction: systemInstruction,
+      input: `${historyContext}Pesan terbaru dari siswa:\n${message}`,
+      generation_config: {
+        thinking_level: 'low',
+      },
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: ASSISTANT_RESPONSE_SCHEMA,
+      },
+      store: false,
+    });
+
+    const jsonStr = interaction.output_text?.trim();
+    if (!jsonStr) {
+      res.status(502).json({
+        error: 'Tidak menerima balasan dari Asisten AI. Silakan coba lagi.',
+      });
+      return;
+    }
+
+    const parsed = JSON.parse(jsonStr);
+    res.json({
+      japanese: typeof parsed.japanese === 'string' ? parsed.japanese.trim() : '',
+      romaji: typeof parsed.romaji === 'string' ? parsed.romaji.trim() : '',
+      indonesian:
+        typeof parsed.indonesian === 'string' ? parsed.indonesian.trim() : '',
+      tip: typeof parsed.tip === 'string' ? parsed.tip.trim() : undefined,
+    });
+  } catch (err: unknown) {
+    console.error('Assistant chat error:', err);
+    const msg = err instanceof Error ? err.message : '';
+    if (msg.includes('API_KEY_INVALID') || msg.includes('403') || msg.includes('PERMISSION_DENIED')) {
+      res.status(403).json({
+        error: 'API key tidak valid atau belum diizinkan. Periksa di panel Settings > Secrets.',
+      });
+      return;
+    }
+    if (msg.includes('RESOURCE_EXHAUSTED') || msg.includes('429')) {
+      res.status(429).json({
+        error: 'Kuota API Gemini sedang penuh sementara. Coba lagi sebentar ya.',
+      });
+      return;
+    }
+    res.status(500).json({
+      error: 'Gagal menghubungi Asisten AI saat ini. Coba beberapa saat lagi.',
+    });
+  }
+});
+
+app.post('/api/assistant/tts', async (req, res) => {
+  try {
+    const persona = req.body?.persona === 'kumo' ? 'kumo' : 'sora';
+    const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+
+    if (!rawText) {
+      res.status(400).json({ error: 'Teks audio tidak boleh kosong.' });
+      return;
+    }
+    if (!process.env.GEMINI_API_KEY) {
+      res.status(503).json({
+        error: 'GEMINI_API_KEY belum dikonfigurasi di Settings > Secrets.',
+      });
+      return;
+    }
+
+    const text = rawText.slice(0, 600);
+    const voice = persona === 'kumo' ? 'Charon' : 'Aoede';
+    const style =
+      persona === 'kumo'
+        ? 'Calm, patient, polite Japanese male teacher speaking clearly for a beginner student'
+        : 'Bright, warm, cheerful, friendly young Japanese woman chatting naturally with a peer friend';
+
+    const interaction = await audioAi.interactions.create({
+      model: 'gemini-3.8-flash-lite-tts',
+      input: [
+        {
+          type: 'text',
+          text,
+          annotations: [
+            {
+              type: 'speech_metadata',
+              style,
+            },
+          ],
+        },
+      ],
+      response_format: { type: 'audio' },
+      generation_config: {
+        speech_config: [
+          {
+            language: 'ja-JP',
+            voice,
+          },
+        ],
+      },
+      store: false,
+    });
+
+    const audio = interaction.output_audio;
+    if (!audio?.data) {
+      res.status(502).json({
+        error: 'Audio suara natural tidak tersedia untuk pesan ini.',
+      });
+      return;
+    }
+
+    res.json({
+      audioBase64: audio.data,
+      mimeType: audio.mime_type || 'audio/wav',
+      voice,
+    });
+  } catch (err: unknown) {
+    console.error('Assistant TTS error:', err);
+    const msg = err instanceof Error ? err.message : '';
+    if (msg.includes('API_KEY_INVALID') || msg.includes('403') || msg.includes('PERMISSION_DENIED')) {
+      res.status(403).json({
+        error: 'API key tidak valid untuk layanan audio Gemini.',
+      });
+      return;
+    }
+    res.status(502).json({
+      error: 'Gagal membuat suara natural Gemini.',
+    });
   }
 });
 

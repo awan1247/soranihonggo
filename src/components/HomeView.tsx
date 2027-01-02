@@ -3,17 +3,19 @@ import type { User } from 'firebase/auth';
 import {
   ArrowRight,
   BookOpenText,
+  Cloud,
   Flame,
   Languages,
   PenLine,
   Search,
   Signpost,
+  Sparkles,
   Target,
   Type,
 } from 'lucide-react';
 import { ALL_KANJI_CHAPTERS, KANJI_VOLUME_META } from '../data/basicKanji';
 import { MINNA_CHAPTERS } from '../data/minna';
-import type { KanjiVolume, TabId } from '../types';
+import type { AssistantPersona, KanjiVolume, TabId } from '../types';
 import { sanitizeSafeUrl } from '../utils/cloudSync';
 import {
   getEffectiveMemoryStatus,
@@ -25,6 +27,7 @@ import { PWAInstallButton } from './PWAInstallButton';
 interface HomeViewProps {
   onSelectMenu: (tab: TabId) => void;
   onOpenKanjiVolume: (volume: KanjiVolume) => void;
+  onOpenAssistant: (persona: AssistantPersona) => void;
   masteredIds: string[];
   memoryStatusMap: MemoryStatusMap;
   completedChapters: number[];
@@ -92,6 +95,7 @@ const TOOL_CARDS: {
 export function HomeView({
   onSelectMenu,
   onOpenKanjiVolume,
+  onOpenAssistant,
   masteredIds,
   memoryStatusMap,
   completedChapters,
@@ -504,6 +508,81 @@ export function HomeView({
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Featured Dual-Persona AI Assistant: Sora & Kumo-sensei */}
+      <section aria-labelledby="asisten-ai-heading">
+        <div className="mb-3.5 flex items-baseline justify-between px-1">
+          <h2
+            id="asisten-ai-heading"
+            className="text-base font-bold text-[#0F2942] dark:text-slate-100"
+          >
+            Sora &amp; Kumo-sensei (Asisten AI)
+          </h2>
+          <span className="text-xs font-medium text-[#0284C7] dark:text-sky-300">
+            Suara Natural Gemini
+          </span>
+        </div>
+
+        <div className="glass-card-strong overflow-hidden rounded-3xl p-5 sm:p-6">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            {/* Sora Card */}
+            <button
+              type="button"
+              onClick={() => onOpenAssistant('sora')}
+              className="group flex items-start gap-3.5 overflow-hidden rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-500/90 to-blue-600/85 p-4 text-left text-white shadow-md shadow-sky-900/10 transition-all hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7] dark:border-sky-400/50"
+            >
+              <span className="font-jp flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/25 text-2xl font-bold text-white shadow-sm">
+                空
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-sky-100" aria-hidden="true" />
+                  <h3 className="text-base font-bold leading-tight">Sora (空)</h3>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-sky-50">
+                  Sahabat belajar cewek yang ceria &amp; santai untuk latihan ngobrol Kaiwa natural.
+                </p>
+                <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-white">
+                  Ngobrol · Suara Aoede
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
+            </button>
+
+            {/* Kumo-sensei Card */}
+            <button
+              type="button"
+              onClick={() => onOpenAssistant('kumo')}
+              className="group flex items-start gap-3.5 overflow-hidden rounded-2xl border border-white/90 bg-white/80 p-4 text-left text-sky-950 shadow-md shadow-sky-900/5 transition-all hover:-translate-y-0.5 hover:bg-white/95 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7] dark:border-slate-600/80 dark:bg-slate-800/85 dark:text-white dark:hover:bg-slate-800"
+            >
+              <span className="font-jp flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-2xl font-bold text-sky-950 shadow-sm dark:border-slate-600 dark:bg-slate-700 dark:text-white">
+                雲
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Cloud className="h-3.5 w-3.5 text-[#0284C7] dark:text-sky-300" aria-hidden="true" />
+                  <h3 className="text-base font-bold leading-tight">
+                    Kumo-sensei (雲先生)
+                  </h3>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                  Guru laki-laki yang sabar untuk membedah Bunpou, partikel, dan koreksi Sakubun.
+                </p>
+                <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0284C7] dark:text-sky-300">
+                  Belajar · Suara Charon
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
+            </button>
+          </div>
         </div>
       </section>
 

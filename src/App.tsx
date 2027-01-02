@@ -12,6 +12,7 @@ import {
 } from 'firebase/auth';
 import {
   ArrowLeft,
+  Bell,
   BookOpen,
   BookOpenText,
   Eye,
@@ -26,6 +27,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { AssistantView } from './components/AssistantView';
 import { BunpouView } from './components/BunpouView';
 import { ChoukaiView } from './components/ChoukaiView';
 import { DokkaiView } from './components/DokkaiView';
@@ -39,10 +41,11 @@ import { MinnaHubView } from './components/MinnaHubView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PartikelView } from './components/PartikelView';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { ReminderModal } from './components/ReminderModal';
 import { SakubunView } from './components/SakubunView';
 import { SkyAtmosphere } from './components/SkyAtmosphere';
 import { MINNA_CHAPTER_LIST } from './data/minna';
-import type { KanjiVolume, TabId } from './types';
+import type { AssistantPersona, KanjiVolume, TabId } from './types';
 import { useJapaneseSpeech } from './utils/speech';
 import { AuthProfileButton, type SyncStatus } from './components/AuthProfileButton';
 import { auth, googleProvider, testConnection } from './firebase';
@@ -60,6 +63,12 @@ import {
   type LocalProgressSnapshot,
   type QuizScoreRecord,
 } from './utils/cloudSync';
+import {
+  checkAndTriggerDueReminders,
+  loadReminderSettings,
+  saveReminderSettings,
+  type ReminderSettings,
+} from './utils/reminders';
 import {
   loadStudyGoals,
   recordKotobaMastered,
@@ -118,6 +127,8 @@ export default function App() {
   const [minnaShuffleSeed, setMinnaShuffleSeed] = useState(1);
   const [pendingKotobaQuiz, setPendingKotobaQuiz] = useState(false);
   const [kanjiVolume, setKanjiVolume] = useState<KanjiVolume>('merah');
+  const [assistantPersona, setAssistantPersona] =
+    useState<AssistantPersona>('sora');
 
   const [showFurigana, setShowFurigana] = useState<boolean>(() => {
     try {
@@ -158,6 +169,10 @@ export default function App() {
   const [lastUpdatedMs, setLastUpdatedMs] = useState<number>(() =>
     loadLastUpdatedMs()
   );
+  const [reminderSettings, setReminderSettings] = useState<ReminderSettings>(() =>
+    loadReminderSettings()
+  );
+  const [reminderModalOpen, setReminderModalOpen] = useState(false);
 
   // Firebase Auth & Cloud Sync state
   const [user, setUser] = useState<User | null>(null);
@@ -175,6 +190,7 @@ export default function App() {
     completedChapters: [],
     quizScores: [],
     studyGoals,
+    reminderSettings,
     selectedMinnaChapter: 1,
     showFurigana: true,
     updatedAtMs: 0,
@@ -200,6 +216,7 @@ export default function App() {
       c: snap.completedChapters,
       q: snap.quizScores.map((s) => s.id),
       g: snap.studyGoals,
+      r: snap.reminderSettings,
       ch: snap.selectedMinnaChapter,
       f: snap.showFurigana,
     });
@@ -210,6 +227,9 @@ export default function App() {
     setCompletedChapters(snap.completedChapters);
     setQuizScores(snap.quizScores);
     setStudyGoals(snap.studyGoals);
+    if (snap.reminderSettings) {
+      setReminderSettings(snap.reminderSettings);
+    }
     setSelectedMinnaChapter(snap.selectedMinnaChapter);
     setShowFurigana(snap.showFurigana);
     setLastUpdatedMs(snap.updatedAtMs);
@@ -267,6 +287,7 @@ export default function App() {
       completedChapters,
       quizScores,
       studyGoals,
+      reminderSettings,
       selectedMinnaChapter,
       showFurigana,
       updatedAtMs: lastUpdatedMs,
@@ -277,6 +298,7 @@ export default function App() {
     completedChapters,
     quizScores,
     studyGoals,
+    reminderSettings,
     selectedMinnaChapter,
     showFurigana,
     lastUpdatedMs,
@@ -329,6 +351,33 @@ export default function App() {
     }
   }, [lastUpdatedMs]);
 
+  useEffect(() => {
+    saveReminderSettings(reminderSettings);
+  }, [reminderSettings]);
+
+  // Background check for daily Pagi / Siang / Malam reminders (1x per slot per day)
+  useEffect(() => {
+    if (!reminderSettings.enabled) return;
+
+    const runCheck = () => {
+      void checkAndTriggerDueReminders(reminderSettings);
+    };
+
+    runCheck();
+    const intervalId = window.setInterval(runCheck, 20_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        runCheck();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [reminderSettings]);
+
   // Boot Firestore connectivity check + Auth state listener
   useEffect(() => {
     void testConnection();
@@ -361,6 +410,7 @@ export default function App() {
       completedChapters,
       quizScores,
       studyGoals,
+      reminderSettings,
       selectedMinnaChapter,
       showFurigana,
       updatedAtMs: lastUpdatedMs || Date.now(),
@@ -391,6 +441,7 @@ export default function App() {
     completedChapters,
     quizScores,
     studyGoals,
+    reminderSettings,
     selectedMinnaChapter,
     showFurigana,
     lastUpdatedMs,
@@ -662,6 +713,22 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => setReminderModalOpen(true)}
+              aria-label="Atur Pengingat Belajar Harian"
+              title="Pengingat Belajar Harian"
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#CFE5F7] bg-white/80 text-[#0369A1] transition-colors hover:bg-[#EAF4FC] focus-visible:outline-2 focus-visible:outline-[#0284C7] dark:border-slate-700 dark:bg-slate-800/85 dark:text-sky-300 dark:hover:bg-slate-700"
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              {reminderSettings.enabled && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-800"
+                />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsDark((prev) => !prev)}
               aria-label={isDark ? 'Aktifkan Mode Siang' : 'Aktifkan Mode Malam'}
               title={isDark ? 'Beralih ke Mode Siang' : 'Beralih ke Mode Malam'}
@@ -765,6 +832,10 @@ export default function App() {
           <HomeView
             onSelectMenu={handleTabChange}
             onOpenKanjiVolume={handleOpenKanjiVolume}
+            onOpenAssistant={(p) => {
+              setAssistantPersona(p);
+              handleTabChange('assistant');
+            }}
             masteredIds={masteredIds}
             memoryStatusMap={memoryStatusMap}
             completedChapters={completedChapters}
@@ -772,6 +843,16 @@ export default function App() {
             studyGoals={studyGoals}
             user={user}
             isDark={isDark}
+          />
+        )}
+
+        {activeTab === 'assistant' && (
+          <AssistantView
+            persona={assistantPersona}
+            onSelectPersona={setAssistantPersona}
+            activeAudioId={speech.activeId}
+            onSpeakFallback={(text, id, rate) => handleSpeak(text, id, rate)}
+            onStopFallbackAudio={speech.stop}
           />
         )}
 
@@ -974,6 +1055,17 @@ export default function App() {
       )}
 
       <OfflineIndicator aboveBottomNav={isMinnaSection} />
+
+      <ReminderModal
+        open={reminderModalOpen}
+        onClose={() => setReminderModalOpen(false)}
+        settings={reminderSettings}
+        onChange={(next) => {
+          setReminderSettings(next);
+          markLocalChanged();
+        }}
+        isSyncedToCloud={Boolean(user)}
+      />
     </div>
   );
 }

@@ -23,7 +23,8 @@ service cloud.firestore {
         && data.showFurigana is bool
         && data.updatedAtMs is number
         && data.studyGoals is map
-        && (!('memoryStatusMap' in data) || (data.memoryStatusMap is map && data.memoryStatusMap.size() <= 4000));
+        && (!('memoryStatusMap' in data) || (data.memoryStatusMap is map && data.memoryStatusMap.size() <= 4000))
+        && (!('reminderSettings' in data) || data.reminderSettings is map);
     }
 
     match /users/{userId} {
